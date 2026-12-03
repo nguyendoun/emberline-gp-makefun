@@ -68,7 +68,7 @@ cover is shot in a 1280x800 window, the other three in an 800x500 window on a de
 every picture is 1280x800 and the small ones show the compact HUD:
 
     # needs the playwright package
-    node dev/shoot.mjs screenshots boost:1-lighthouse-boost rain@800x500:2-rain-race start@800x500:3-night-grid cup@800x500:4-ember-cup
+    node dev/shoot.mjs screenshots duel:1-lighthouse-duel rain@800x500:2-rain-race start@800x500:3-night-grid cup@800x500:4-ember-cup
     node dev/contact-sheet.mjs screenshots out/sheet.jpg     # the sheet as the judge sees it
 
 three.js r170 (MIT) is vendored in `game/vendor/`.

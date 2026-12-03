@@ -56,7 +56,7 @@ cost nothing extra and show the two small ones 2.3 times larger (382x238 against
 were kept for the fourth scene.
 
 ### 2. The screenshots (all four re-shot; `screenshots/`, 1280x800 JPEG, 171 to 193 KB)
-- `1-lighthouse-boost` (cover): out of a drift round the lighthouse hairpin with the boost
+- `1-lighthouse-duel` (cover, chosen by the person over the boost shot): final-lap wheel-to-wheel fight into the lighthouse hairpin, `node dev/shoot.mjs screenshots duel:1-lighthouse-duel`
   burning, a rival wheel to wheel and another ahead, the whole lighthouse in the frame, full HUD.
 - `2-rain-race`: Stormbreak Quay in the rain, final lap, spray off the pickup.
 - `3-night-grid`: Neon Docklands, five red lamps, the grid under the finish gantry.
