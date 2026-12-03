@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { ROAD_HALF, WALL_HALF, findCorners } from './path.js';
 import { quadSheet, part, weld, paintedMaterial, box } from './shapes.js';
 import { asphaltTexture, chequerTexture, chevronTexture, signTexture } from './textures.js';
+import { FIELD, gridSlot } from '../race/race-session.js';
+import { wetTarmac, addPuddles } from '../weather/wet-road.js';
 
 /** A strip following the road between two lateral offsets, over samples [from, to). */
 function strip(sheet, path, inner, outer, lift, colourAt, from = 0, to = path.count) {
@@ -49,14 +51,16 @@ function signBoard(texture, width, height, at, heading) {
   return group;
 }
 
-export function buildRoad(path, theme) {
+export function buildRoad(path, theme, wet) {
   const group = new THREE.Group();
 
   const asphalt = quadSheet();
   strip(asphalt, path, -ROAD_HALF, ROAD_HALF, 0.06, () => 0xffffff);
-  const tarmac = new THREE.Mesh(asphalt.build(), new THREE.MeshLambertMaterial({ map: asphaltTexture(theme.asphalt) }));
+  const map = asphaltTexture(theme.asphalt);
+  const tarmac = new THREE.Mesh(asphalt.build(), wet ? wetTarmac(map) : new THREE.MeshLambertMaterial({ map }));
   tarmac.receiveShadow = true;
   group.add(tarmac);
+  if (wet) addPuddles(group, path);
 
   const paint = quadSheet();
   const verge = (i) => (Math.floor(i / 4) % 2 ? theme.shoulder : new THREE.Color(theme.shoulder).multiplyScalar(0.93).getHex());
@@ -75,9 +79,9 @@ export function buildRoad(path, theme) {
     strip(paint, path, -d, -c, 0.11, tint, i, i + 1);
   }
   // Painted grid brackets behind the line.
-  for (let slot = 0; slot < 8; slot++) {
-    const s = path.length - 7 - slot * 5.5, lateral = slot % 2 ? -3.4 : 3.4;
-    const i = Math.floor(s / path.step);
+  for (let slot = 0; slot < FIELD; slot++) {
+    const [back, lateral] = gridSlot(slot);
+    const i = Math.floor((path.length + back) / path.step);
     strip(paint, path, lateral - 1.7, lateral + 1.7, 0.09, () => 0xf4f6f8, i + 1, i + 2);
     strip(paint, path, lateral - 1.7, lateral - 1.45, 0.09, () => 0xf4f6f8, i - 1, i + 1);
     strip(paint, path, lateral + 1.45, lateral + 1.7, 0.09, () => 0xf4f6f8, i - 1, i + 1);

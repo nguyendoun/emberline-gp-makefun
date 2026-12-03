@@ -82,7 +82,20 @@ export const chevronTexture = (turnsLeft) => canvasTexture(256, 128, (g, w, h) =
   }
 });
 
-export const puffTexture = () => canvasTexture(64, 64, (g) => {
+/** A tower facade at night: rows of windows, most of them dark, some lit in the given tints. */
+export const windowTexture = (seed, tints) => canvasTexture(128, 256, (g, w, h) => {
+  const random = createRandom(seed + 140);
+  g.fillStyle = '#161032';
+  g.fillRect(0, 0, w, h);
+  for (let y = 8; y < h - 8; y += 16) {
+    for (let x = 8; x < w - 8; x += 20) {
+      g.fillStyle = random() < 0.42 ? random.pick(tints) : '#2a2154';
+      g.fillRect(x, y, 12, 8);
+    }
+  }
+}, true);
+
+export const puffTexture = () =>canvasTexture(64, 64, (g) => {
   const fade = g.createRadialGradient(32, 32, 2, 32, 32, 31);
   fade.addColorStop(0, 'rgba(255,255,255,1)');
   fade.addColorStop(0.55, 'rgba(255,255,255,0.6)');

@@ -7,16 +7,16 @@ import { DRIFT_BLUE, DRIFT_GOLD } from '../cars/car-physics.js';
 import { createSkidMarks } from '../fx/skid-marks.js';
 import { createParticles } from '../fx/particles.js';
 import { createConfetti } from '../fx/confetti.js';
+import { createTyreSpray } from '../weather/tyre-spray.js';
+import { createBrakeGuide } from '../coaching/brake-guide.js';
 import { COUNTDOWN, lampsLit } from '../race/race-session.js';
 import { angleDelta, clamp, damp } from '../core/math.js';
-
-const DUST = { coast: 0xcdb682, canyon: 0xd79660, snow: 0xf0f6ff };
 
 export function createRaceView(circuit, race, track, ghost) {
   const { scene } = circuit;
   const added = new THREE.Group();
   scene.add(added);
-  const night = track.theme === 'snow';
+  const night = Boolean(track.night), wet = track.weather === 'rain';
   scene.environment = circuit.environment;
 
   const models = race.entries.map((entry) => {
@@ -40,8 +40,12 @@ export function createRaceView(circuit, race, track, ghost) {
   added.add(skids.mesh);
   const particles = createParticles(added);
   const confetti = createConfetti(added, race.path.samples[0]);
+  const spray = wet ? createTyreSpray(added) : null;
+  const guide = createBrakeGuide(race);
+  added.add(guide.mesh);
   let celebrated = false;
   let emitClock = 0;
+  let solo = false;
 
   const wheelSpot = (car, side, back, lift) => ({
     x: car.x + Math.cos(car.heading) * side - Math.sin(car.heading) * back,
@@ -55,8 +59,9 @@ export function createRaceView(circuit, race, track, ghost) {
     for (const side of [-1, 1]) {
       skids.trace(`${i}:${side}`, sliding ? wheelSpot(car, side * 1.0, 1.4, 0.13) : null);
       if (!puffNow) continue;
-      if (sliding && Math.abs(car.speed) + car.spin * 40 > 12) particles.smoke(wheelSpot(car, side * 1.05, 1.8, 0.45), track.theme === 'snow' ? 0xdfeaff : 0xe9e6ea, car.drifting ? 1 : 0.7);
-      else if (car.offroad && Math.abs(car.speed) > 8) particles.smoke(wheelSpot(car, side * 1.05, 1.8, 0.3), DUST[track.theme], 0.85);
+      if (sliding && Math.abs(car.speed) + car.spin * 40 > 12) particles.smoke(wheelSpot(car, side * 1.05, 1.8, 0.45), 0xe9e8ee, car.drifting ? 1 : 0.7);
+      else if (car.offroad && Math.abs(car.speed) > 8) particles.smoke(wheelSpot(car, side * 1.05, 1.8, 0.3), track.theme.dust, 0.85);
+      if (spray && car.speed > 16) spray.throwUp(wheelSpot(car, side * 1.05, 2.1, 0.4), car);
     }
     if (car.drifting && car.charge >= DRIFT_BLUE) {
       const tint = car.charge >= DRIFT_GOLD ? 0xffa414 : 0x2fbcff;
@@ -66,7 +71,7 @@ export function createRaceView(circuit, race, track, ghost) {
       // The barrier sits on the road's left (+1) or right (-1) side.
       const c = race.path.samples[car.index];
       const at = { x: car.x + c.lx * car.scrapeSide * 1.25, y: car.y + 0.7, z: car.z + c.lz * car.scrapeSide * 1.25 };
-      for (let k = 0; k < 3; k++) particles.spark(at, k ? 0xffb52e : 0xfff3c0, 11, 0.42);
+      for (let k = 0; k < 7; k++) particles.spark(at, k % 3 ? 0xffb52e : 0xfff3c0, 12 + k, k ? 0.46 : 1.3);
     }
   }
 
@@ -74,6 +79,8 @@ export function createRaceView(circuit, race, track, ghost) {
     particles,
     /** For the garage: only the player's car stands on the grid. */
     showcase() {
+      solo = true;
+      guide.mesh.removeFromParent();
       models.forEach((model, i) => (model.group.visible = race.entries[i].isPlayer));
     },
     update(dt, camera) {
@@ -103,6 +110,8 @@ export function createRaceView(circuit, race, track, ghost) {
         if (model.tag) {
           const d = camera.position.distanceTo(model.group.position);
           model.tag.visible = d > 17 && d < 70;
+          // A rival right on the lens would hide the road, so it is not drawn until it drops back or pulls ahead.
+          if (!solo) model.group.visible = d > 7.4;
         }
         if (dt > 0) effects(entry, i, puffNow);
       });
@@ -122,6 +131,8 @@ export function createRaceView(circuit, race, track, ghost) {
       const red = race.phase === 'countdown' ? lampsLit(race.time) : 0;
       circuit.gantry.setLamps(red, race.phase !== 'countdown' && race.time < 3);
       particles.update(dt);
+      spray?.update(dt);
+      guide.mesh.visible = race.phase !== 'finished';
       if (race.phase === 'finished' && !celebrated) {
         celebrated = true;
         confetti.burst();

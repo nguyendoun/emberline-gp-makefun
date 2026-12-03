@@ -1,5 +1,5 @@
-// Serves game/ locally, opens it in headless Chromium and saves screenshots of the photo scenes.
-// usage: node dev/shoot.mjs <outDir> <scene>=<fileName> ...
+// Serves game/ locally, opens it in headless Chromium and saves screenshots of the studio scenes.
+// usage: node dev/shoot.mjs <outDir> <scene>[?key=value&...]:<fileName> ...
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync, mkdirSync } from 'node:fs';
@@ -17,7 +17,7 @@ export async function openGame() {
   const server = createServer((req, res) => {
     let path = new URL(req.url, 'http://x').pathname;
     if (path.endsWith('/')) path += 'index.html';
-    const file = join(root, normalize(path));
+    const file = path === '/__dev/studio.js' ? fileURLToPath(new URL('./studio.js', import.meta.url)) : join(root, normalize(path));
     try {
       statSync(file);
       res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
@@ -43,17 +43,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync(outDir, { recursive: true });
   const { page, base, problems, close } = await openGame();
   for (const item of scenes) {
-    const cut = item.lastIndexOf('=');
-    const scene = item.slice(0, cut), file = item.slice(cut + 1);
+    const [spec, file] = item.split(':');
+    const [scene, query = ''] = spec.split('?');
+    const overrides = Object.fromEntries([...new URLSearchParams(query)].map(([k, v]) => [k, Number.isNaN(Number(v)) ? v : Number(v)]));
     const started = Date.now();
     // Every scene starts from a clean browser store, so its ghost lap comes from its own race alone.
-    await page.goto(base);
+    await page.goto(`${base}?studio`);
     await page.evaluate(() => localStorage.clear());
-    await page.goto(`${base}?photo=${scene}`);
+    await page.goto(`${base}?studio`);
     try {
+      await page.waitForFunction(() => window.emberline, null, { timeout: 60000 });
+      await page.evaluate(async ([name, extra]) => (await import('/__dev/studio.js')).stage(name, extra), [scene, overrides]);
       await page.waitForFunction(() => document.body.dataset.ready === 'yes', null, { timeout: 120000 });
-    } catch {
-      console.log(scene, 'not ready');
+    } catch (err) {
+      console.log(scene, 'not ready', err.message);
     }
     const path = join(outDir, `${file}.jpg`);
     await page.screenshot({ path, type: 'jpeg', quality: 86 });

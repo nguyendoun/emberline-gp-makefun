@@ -32,9 +32,9 @@ export function drive(driver, path, cars, leader, time, dt) {
   // Rubber band: stragglers find power, runaways lift, the pack stays together.
   const gap = leader ? car.progress - leader.progress : 0;
   const band = clamp(-gap / 105, -1, 1);
-  car.paceTop = persona.pace * (1 + (band > 0 ? band * 0.19 : band * 0.11));
-  car.paceAccel = 1 + (band > 0 ? band * 0.4 : band * 0.15);
-  const nerve = persona.pace * (1 + (band > 0 ? band * 0.085 : band * 0.075));
+  car.paceTop = persona.pace * (1 + (band > 0 ? band * 0.19 : band * 0.075));
+  car.paceAccel = 1 + (band > 0 ? band * 0.4 : band * 0.1);
+  const nerve = persona.pace * (1 + (band > 0 ? band * 0.085 : band * 0.045));
 
   // A rival far up the road waits: someone who has had a bad lap can still get back into the fight.
   const wait = 1 - clamp((gap - 220) / 400, 0, 1) * 0.22;

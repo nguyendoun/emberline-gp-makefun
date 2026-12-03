@@ -25,6 +25,27 @@ export function pineTree(snowy) {
   return weld(parts);
 }
 
+export function mapleTree(leaf) {
+  return weld([
+    part(cylinder(0.28, 0.45, 3.2, 6), 0x5a3a28, { y: 1.5 }),
+    part(rock(2.1), leaf, { y: 4.4 }),
+    part(rock(1.45), leaf, { x: 1.4, y: 3.6, z: 0.3, ry: 0.7 }),
+    part(rock(1.35), leaf, { x: -1.25, y: 3.9, z: -0.5, ry: 1.9 }),
+    part(rock(1.2), leaf, { x: 0.2, y: 5.9, z: 0.2, ry: 2.6 }),
+  ]);
+}
+
+export function deadTree() {
+  const bark = 0x1c1418;
+  return weld([
+    part(cylinder(0.18, 0.42, 4.4, 5), bark, { y: 2.1 }),
+    part(cylinder(0.07, 0.16, 2.2, 4), bark, { x: 0.7, y: 3.6, rz: -0.9 }),
+    part(cylinder(0.06, 0.14, 1.8, 4), bark, { x: -0.55, y: 3.0, rz: 1.0 }),
+    part(cylinder(0.04, 0.1, 1.4, 4), bark, { y: 4.8, z: 0.3, rx: 0.6 }),
+    part(ball(0.16, 5, 4), 0xff7a1a, { x: 1.55, y: 4.25 }),
+  ]);
+}
+
 export function cactus() {
   const green = 0x3f8a4d;
   return weld([

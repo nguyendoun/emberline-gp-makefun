@@ -1,6 +1,6 @@
 // Balance check: a player who only holds the gas, one who steers but never brakes, and one who
 // drives properly. Braking early has to pay.
-import { trackById, TRACKS } from '../game/src/data/tracks.js';
+import { trackById, TRACKS } from '../game/src/tracks/index.js';
 import { buildPath } from '../game/src/track/path.js';
 import { createRace } from '../game/src/race/race-session.js';
 import { angleDelta, clamp } from '../game/src/core/math.js';

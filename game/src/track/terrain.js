@@ -29,6 +29,11 @@ export function buildTerrain(path, theme, kind) {
       const step = Math.floor(smooth(0.46, 0.68, mesa) * 4 + noise(x / 14, z / 14) * 0.45);
       return roadY - 1 + roll * 4 + step * 9 * smooth(34, 62, d);
     }
+    // The docklands are one flat slab of paving that drops into the harbour.
+    if (kind === 'city') return lerp(roadY - 0.5, -7, smooth(105, 120, d));
+    if (kind === 'salt') return roadY - 0.5 + roll * 0.25;
+    if (kind === 'forest') return roadY - 1.5 + roll * 8 + noise(x / 95, z / 95 + 4) * 30 * smooth(45, 150, d);
+    if (kind === 'volcano') return roadY - 2 + roll * 7 + Math.pow(noise(x / 55 + 2, z / 55), 3) * 55 * smooth(34, 100, d);
     const peaks = Math.pow(noise(x / 120 + 5, z / 120), 2) * 70 + noise(x / 34, z / 34) * 9;
     return roadY - 3 + roll * 9 + peaks * smooth(55, 190, d);
   };
@@ -61,7 +66,7 @@ export function buildTerrain(path, theme, kind) {
     if (kind === 'coast' && y < 1.2) tint.copy(shore);
     if (kind === 'canyon' && steep > 2.6) tint.copy(rock).multiplyScalar(Math.floor(y / 3.2) % 2 ? 1.15 : 0.88);
     if (kind === 'snow' && steep > 4.2) tint.copy(rock);
-    if (kind === 'coast' && steep > 4.5) tint.copy(rock);
+    if (kind !== 'canyon' && kind !== 'snow' && steep > 4.5) tint.copy(rock);
     tint.multiplyScalar(0.95 + random() * 0.1);
     for (const p of [a, b, c]) {
       position.push(p[0], p[1], p[2]);

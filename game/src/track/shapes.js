@@ -41,6 +41,15 @@ export function weld(parts) {
 
 export const paintedMaterial = (extra = {}) => new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, ...extra });
 
+/** Welds painted parts into one mesh standing at (x, y, z), turned to a heading. */
+export function solid(parts, x, y, z, shadow = true, turn = 0) {
+  const mesh = new THREE.Mesh(weld(parts), paintedMaterial());
+  mesh.position.set(x, y, z);
+  mesh.rotation.y = turn;
+  mesh.castShadow = shadow;
+  return mesh;
+}
+
 export const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 export const cylinder = (top, bottom, h, sides = 10) => new THREE.CylinderGeometry(top, bottom, h, sides);
 export const cone = (r, h, sides = 8) => new THREE.ConeGeometry(r, h, sides);

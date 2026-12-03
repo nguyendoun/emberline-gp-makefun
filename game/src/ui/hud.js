@@ -3,8 +3,9 @@
 
 import { createHeadline } from './headline.js';
 import { createMinimap } from './minimap.js';
+import { createCornerPanel } from './corner-panel.js';
 import { formatTime, clamp } from '../core/math.js';
-import { lampsLit } from '../race/race-session.js';
+import { lampsLit, FIELD } from '../race/race-session.js';
 import { DRIFT_BLUE, DRIFT_GOLD } from '../cars/car-physics.js';
 
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
@@ -15,7 +16,8 @@ export function createHud() {
   const headline = createHeadline($('headline'));
   const minimap = createMinimap($('minimap'));
   const dial = $('dial').getContext('2d');
-  const rows = Array.from({ length: 8 }, () => {
+  const corner = createCornerPanel($('corner'));
+  const rows = Array.from({ length: FIELD }, () => {
     const li = document.createElement('li');
     li.innerHTML = '<b></b><i></i><span></span><em></em>';
     $('tower').append(li);
@@ -70,6 +72,7 @@ export function createHud() {
     begin(race) {
       minimap.setPath(race.path);
       $('trackName').textContent = race.track.name;
+      corner.begin(race);
       headline.clear();
       towerClock = 0;
       goTimer = 0;
@@ -96,6 +99,7 @@ export function createHud() {
         towerClock = 0.2;
       }
       headline.update(race, dt);
+      corner.update(race);
       const lapTime = running ? race.time - me.lapStart : 0;
       minimap.draw(race, ghost?.at(lapTime));
 

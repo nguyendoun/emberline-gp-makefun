@@ -15,7 +15,7 @@
 
 <div id="hud" hidden>
   <section id="standing" class="panel">
-    <div class="rank"><small>POSITION</small><strong><span id="place">1</span><span id="field">/8</span></strong></div>
+    <div class="rank"><small>POSITION</small><strong><span id="place">1</span><span id="field">/12</span></strong></div>
     <div class="rank"><small>LAP</small><strong id="lap">1/3</strong></div>
     <dl>
       <dt>RACE</dt><dd id="clock">0:00.00</dd>
@@ -26,6 +26,7 @@
   <ol id="tower" class="panel"></ol>
   <div id="headline" data-mood="plain"><strong></strong><span></span></div>
   <section id="map" class="panel"><small id="trackName"></small><canvas id="minimap" width="212" height="170"></canvas></section>
+  <div id="corner" data-state="go" hidden><b>↰</b><div><strong></strong><span></span></div></div>
   <section id="speedo">
     <canvas id="dial" width="300" height="200"></canvas>
     <div class="readout"><strong id="speed">0</strong><small>km/h</small><span>GEAR <b id="gear">N</b></span></div>
@@ -35,19 +36,22 @@
     <div id="boost" data-tier="none"><i></i></div>
     <small id="boostLabel">DRIFT BOOST</small>
   </section>
-  <footer id="strip">3 TRACKS <i></i> 4 CARS <i></i> 7 RIVALS <i></i> DRIFT BOOST <i></i> SLIPSTREAM <i></i> GHOST LAP <i></i> <span>SPACE drift · C camera · P pause · R restart</span></footer>
+  <footer id="strip">8 CIRCUITS <i></i> 8 CARS <i></i> 11 RIVALS <i></i> RAIN &amp; NIGHT <i></i> EMBER CUP <i></i> BRAKE LINE <i></i> DRIFT BOOST <i></i> SLIPSTREAM <i></i> GHOST LAP</footer>
   <div id="lights" hidden><div><i></i><i></i><i></i><i></i><i></i></div><strong id="count">3</strong></div>
-  <div id="paused" hidden><strong>PAUSED</strong><span>P resume · R restart · ESC garage</span></div>
+  <div id="paused" hidden><strong>PAUSED</strong><span>P resume · R restart · C camera · ESC garage</span></div>
 </div>
 
 <div id="menu" hidden>
-  <header><h1>EMBERLINE <em>GP</em></h1><p>3 circuits · 4 cars · 7 rivals · drift boost · slipstream · ghost lap</p></header>
+  <header><h1>EMBERLINE <em>GP</em></h1><p>8 circuits · 8 cars · 11 rivals · rain &amp; night races · Ember Cup championship</p></header>
   <div class="pickers">
     <h3>CIRCUIT <small>↑ ↓</small></h3><div class="tracks"></div>
     <h3>CAR <small>← →</small></h3><div class="cars"></div>
   </div>
-  <button class="start">START RACE <small>ENTER</small></button>
-  <p class="keys">W / ↑ gas · S / ↓ brake · A D / ← → steer · SPACE + steer to drift, release to boost · tap gas on the fifth lamp for a perfect launch · mouse: hold left to drive, right to brake · M mute</p>
+  <div class="starts">
+    <button class="start">START RACE <small>ENTER</small></button>
+    <button class="cupStart">EMBER CUP <small>E</small></button>
+  </div>
+  <p class="keys">W / ↑ gas · S / ↓ brake · A D / ← → steer · SPACE + steer to drift, release to boost · follow the road arrows and brake on red · tap gas on the fifth lamp for a perfect launch · mouse: hold left to drive, right to brake · C camera · P pause · R restart · M mute</p>
 </div>
 
 <div id="results" hidden>
@@ -57,6 +61,11 @@
     <div class="laps"></div>
     <div class="feats"></div>
     <div class="actions"><button data-again>RACE AGAIN <small>R</small></button><button data-garage>GARAGE <small>ESC</small></button></div>
+  </div>
+  <div class="board cup" hidden>
+    <h3></h3><p></p>
+    <table><thead><tr><th>#</th><th>DRIVER</th><th>ROUND</th><th>PTS</th></tr></thead><tbody></tbody></table>
+    <small></small>
   </div>
 </div>
 

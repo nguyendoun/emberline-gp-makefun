@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { WALL_HALF } from './path.js';
 import { paintedMaterial } from './shapes.js';
-import { palmTree, pineTree, cactus, boulder, bush, house, sailboat, lampPost, flagPole } from './prop-models.js';
+import { palmTree, pineTree, mapleTree, deadTree, cactus, boulder, bush, house, sailboat, lampPost, flagPole } from './prop-models.js';
 import { createRandom } from '../core/random.js';
 
 const dummy = new THREE.Object3D();
@@ -35,7 +35,8 @@ function instances(group, geometry, places, castShadow = true) {
   }
 }
 
-export function buildScenery(path, terrain, theme, kind) {
+export function buildScenery(path, terrain, theme, track) {
+  const kind = track.land, wet = track.weather === 'rain';
   const group = new THREE.Group();
   const random = createRandom(kind.charCodeAt(0) * 131 + 7);
   const taken = [];
@@ -76,7 +77,7 @@ export function buildScenery(path, terrain, theme, kind) {
     for (const [wallTint, roof] of [[0xfdf6e9, 0xd5603a], [0xffd9a8, 0x2f7fb5], [0xcfeee4, 0xb5453a]]) {
       instances(group, house(wallTint, roof, 0x3a6f9e), spots(11, 9, 30, { room: 6, face: true }));
     }
-    instances(group, palmTree(), spots(230, 1.8, 42, { maxScale: 1.4 }));
+    instances(group, palmTree(), spots(wet ? 50 : 230, 1.8, 42, { maxScale: 1.4 }));
     instances(group, pineTree(false), spots(80, 9, 40, { maxScale: 1.4 }));
     instances(group, bush(0x3f9d4a), spots(260, 1.5, 36, { maxScale: 1.6 }), false);
     instances(group, bush(0xff7fb0), spots(60, 1.4, 22, { minScale: 0.5, maxScale: 0.9 }), false);
@@ -94,6 +95,25 @@ export function buildScenery(path, terrain, theme, kind) {
     instances(group, boulder(0xb4552d), spots(170, 1.6, 40, { maxScale: 2.3 }));
     instances(group, bush(0x9a8a45), spots(190, 1.4, 34), false);
     instances(group, house(0xc9905a, 0x7a3b26, 0xffd27a), spots(6, 8, 18, { room: 6, face: true }));
+  } else if (kind === 'forest') {
+    for (const leaf of [0xe2561f, 0xf2a51c, 0xb8331f, 0xd9c22a]) {
+      instances(group, mapleTree(leaf), spots(120, 1.8, 55, { maxScale: 1.55, room: 2.2 }));
+    }
+    instances(group, pineTree(false), spots(90, 8, 70, { maxScale: 1.7 }));
+    instances(group, bush(0xc9621c), spots(200, 1.4, 30), false);
+    instances(group, boulder(0x8a7a62), spots(60, 1.6, 36, { maxScale: 1.7 }));
+    instances(group, house(0xb4442c, 0x4a3a34, 0xffe29a), spots(9, 8, 26, { room: 6, face: true }));
+  } else if (kind === 'volcano') {
+    instances(group, boulder(0x2c222a), spots(260, 1.6, 55, { maxScale: 2.6 }));
+    instances(group, deadTree(), spots(130, 2, 44, { maxScale: 1.5 }));
+    instances(group, bush(0x6a4038), spots(130, 1.4, 30), false);
+  } else if (kind === 'salt') {
+    instances(group, boulder(0xc9cdd6), spots(70, 2, 60, { minScale: 0.4, maxScale: 1.2 }), false);
+    instances(group, boulder(0xb0684a), spots(26, 8, 70, { maxScale: 2.2 }));
+    instances(group, flagPole(0xff5a1f), spots(60, 1.6, 4, { room: 8 }), false);
+  } else if (kind === 'city') {
+    instances(group, palmTree(), spots(46, 1.8, 6, { minScale: 0.9, maxScale: 1.1, room: 7 }));
+    instances(group, bush(0x2e7d6a), spots(120, 1.4, 8), false);
   } else {
     instances(group, pineTree(true), spots(520, 2, 62, { minScale: 0.8, maxScale: 1.7, room: 1.8 }));
     instances(group, pineTree(false), spots(120, 3, 70, { maxScale: 1.5, room: 1.8 }));
@@ -114,14 +134,13 @@ export function buildScenery(path, terrain, theme, kind) {
     });
     group.add(pane);
   }
-  group.add(buildLamps(path, theme, kind));
+  if (track.night) group.add(buildLamps(path));
   return group;
 }
 
-/** Street lamps along the snow track, each with a warm pool of light painted under it. */
-function buildLamps(path, theme, kind) {
+/** Street lamps along a night track, each with a warm pool of light painted under it. */
+function buildLamps(path) {
   const group = new THREE.Group();
-  if (kind !== 'snow') return group;
   const posts = [];
   for (let s = 20; s < path.length; s += 46) {
     const side = Math.floor(s / 46) % 2 ? 1 : -1;

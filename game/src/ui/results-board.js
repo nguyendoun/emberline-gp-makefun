@@ -1,6 +1,7 @@
 // The board after the flag: finishing order, times, best laps and what the player pulled off.
 
 import { formatTime, ordinal } from '../core/math.js';
+import { createStandingsBoard } from './standings-board.js';
 
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -8,6 +9,7 @@ export function createResultsBoard({ onAgain, onGarage }) {
   const root = document.getElementById('results');
   root.querySelector('[data-again]').addEventListener('click', onAgain);
   root.querySelector('[data-garage]').addEventListener('click', onGarage);
+  const standings = createStandingsBoard(root.querySelector('.cup'));
 
   return {
     hide() {
@@ -16,13 +18,16 @@ export function createResultsBoard({ onAgain, onGarage }) {
     get open() {
       return !root.hidden;
     },
-    show(race) {
+    show(race, table = null) {
+      standings.show(table);
+      root.querySelector('[data-again]').firstChild.textContent = !table ? 'RACE AGAIN ' : table.next ? 'NEXT ROUND ' : 'NEW CUP ';
       const results = race.results();
       const place = results.findIndex((r) => r.isPlayer) + 1;
       const winner = results[0];
       const fastest = Math.min(...results.map((r) => r.best).filter(Number.isFinite));
       root.querySelector('h2').textContent = place === 1 ? 'VICTORY!' : place <= 3 ? `PODIUM — ${ordinal(place).toUpperCase()}` : `FINISHED ${ordinal(place).toUpperCase()}`;
-      root.querySelector('p').textContent = `${race.track.name} · ${race.track.laps} laps · ${race.player.spec.name}`;
+      const round = table ? `Round ${table.after}/${table.rounds} · ` : '';
+      root.querySelector('p').textContent = `${round}${race.track.name} · ${race.track.laps} laps · ${race.player.spec.name}`;
       root.querySelector('tbody').innerHTML = results.map((r, i) => `
         <tr class="${r.isPlayer ? 'me' : ''}">
           <td>${i + 1}</td>

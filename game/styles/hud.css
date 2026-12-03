@@ -22,6 +22,14 @@ small { letter-spacing: 0.12em; font-weight: 700; }
 #tower li.me { background: #ffd23f; color: #10131d; }
 #tower li.me em { color: #10131d; }
 
+#corner { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; min-width: 390px; padding: 6px 20px 7px 14px; background: rgba(10, 14, 26, 0.84); border-top: 5px solid #2fd6ff; white-space: nowrap; }
+#corner b { font: 900 44px/1 Arial, sans-serif; color: #ffd23f; }
+#corner strong { display: block; font: italic 900 24px/1.15 "Arial Black", Arial, sans-serif; }
+#corner span { font-size: 14px; font-weight: 700; letter-spacing: 0.05em; color: #dde5f7; }
+#corner[data-state="ready"], #corner[data-state="turn"] { border-color: #ffc21a; }
+#corner[data-state="brake"] { background: rgba(212, 30, 24, 0.94); border-color: #fff; }
+#corner[data-state="brake"] b { color: #fff; }
+
 #headline { position: absolute; top: 14px; left: 50%; transform: translateX(-50%) skewX(-8deg); min-width: 440px; max-width: calc(100% - 540px); text-align: center; padding: 8px 26px 7px; background: rgba(10, 14, 26, 0.86); border-bottom: 5px solid #ffd23f; white-space: nowrap; }
 #headline strong { display: block; font: italic 900 27px/1.15 "Arial Black", Arial, sans-serif; }
 #headline span { font-size: 15px; font-weight: 700; color: #c4cee6; letter-spacing: 0.05em; }

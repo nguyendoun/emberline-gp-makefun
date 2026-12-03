@@ -4,9 +4,14 @@ const SONGS = {
   coast: { tempo: 126, root: 55, bass: [0, 0, 7, 0, 5, 5, 7, 10], lead: [12, null, 16, 19, null, 16, 14, null, 17, null, 21, 17, 19, null, 14, null] },
   canyon: { tempo: 112, root: 49, bass: [0, 0, 3, 0, -2, -2, 5, 3], lead: [15, null, null, 12, 10, null, 12, null, 7, null, 10, 12, 17, null, 15, null] },
   snow: { tempo: 134, root: 52, bass: [0, 7, 0, 7, -4, 3, -2, 5], lead: [24, 19, 15, null, 22, 19, 14, null, 20, 15, 12, null, 22, 17, 14, 19] },
+  city: { tempo: 140, root: 50, bass: [0, 12, 0, 10, -5, 7, -2, 10], lead: [19, null, 19, 22, null, 24, 22, 19, 17, null, 15, null, 19, 15, null, 12] },
+  forest: { tempo: 118, root: 57, bass: [0, 4, 7, 4, 5, 9, 7, 2], lead: [12, 14, 16, null, 19, null, 16, 12, 14, null, 11, null, 12, null, null, 7] },
+  volcano: { tempo: 130, root: 47, bass: [0, 0, 1, 0, 0, 0, -2, 1], lead: [12, null, 13, null, 16, 13, 12, null, 19, null, 18, 16, 13, null, 12, null] },
 };
 
-const pitch = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+SONGS.salt = { ...SONGS.canyon, tempo: 138, root: 54 };
+
+const pitch =(midi) => 440 * Math.pow(2, (midi - 69) / 12);
 
 export function createMusic(sounds) {
   let timer = null;

@@ -1,4 +1,5 @@
-// Emberline GP: boots the renderer, runs the frame loop and moves between garage, race and results.
+// Emberline GP: boots the renderer, runs the frame loop and moves between garage, race, results
+// and the rounds of the Ember Cup.
 
 import * as THREE from 'three';
 import { createInput } from './core/input.js';
@@ -7,6 +8,8 @@ import { createChaseCamera } from './view/chase-camera.js';
 import { createHud } from './ui/hud.js';
 import { createGarageMenu } from './ui/garage-menu.js';
 import { createResultsBoard } from './ui/results-board.js';
+import { createChampionship } from './race/championship.js';
+import { carById } from './data/cars.js';
 import { createSounds } from './audio/car-sounds.js';
 import { createMusic } from './audio/music.js';
 import { createSpeedLines } from './fx/speed-lines.js';
@@ -20,6 +23,10 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.02;
 
+const query = new URLSearchParams(location.search);
+// ?studio holds the game still so a script can drive it to a moment (see dev/studio.js).
+const studio = query.has('studio');
+
 const input = createInput(canvas);
 const session = createSession(renderer);
 const rig = createChaseCamera();
@@ -27,10 +34,13 @@ const hud = createHud();
 const sounds = createSounds();
 const music = createMusic(sounds);
 const streaks = createSpeedLines(document.getElementById('streaks'));
-const menu = createGarageMenu({ onChange: preview, onStart: begin });
-const results = createResultsBoard({ onAgain: () => begin(menu.current()), onGarage: toGarage });
+const cup = createChampionship(studio ? 'emberline.studio' : undefined);
+const menu = createGarageMenu({ cup, onChange: preview, onStart: (setup) => begin(setup), onCup: beginCup });
+const results = createResultsBoard({ onAgain: again, onGarage: toGarage });
 
 let mode = 'garage';
+let setup = null;
+let inCup = false;
 let accumulator = 0;
 let clock = 0;
 let sinceFinish = 0;
@@ -60,9 +70,11 @@ function toGarage() {
   menu.show(true);
 }
 
-function begin({ track, car }) {
+function begin(choice, cupRound = false) {
   sounds.start();
-  const race = session.load(track.id, car.id, { seed: 1 + Math.floor(Math.random() * 1000) });
+  setup = choice;
+  inCup = cupRound;
+  const race = session.load(choice.track.id, choice.car.id, { seed: 1 + Math.floor(Math.random() * 1000) });
   mode = 'race';
   setPaused(false);
   sinceFinish = 0;
@@ -72,20 +84,30 @@ function begin({ track, car }) {
   results.hide();
   hud.show(true);
   hud.begin(race);
-  music.play(track.theme);
+  music.play(choice.track.land);
   document.activeElement?.blur();
 }
 
-function togglePause() {
-  paused = !paused;
-  document.getElementById('paused').hidden = !paused;
-  if (paused) music.stop();
-  else music.play(session.track.theme);
+function beginCup() {
+  if (!cup.running) cup.start(menu.current().car.id);
+  begin({ track: cup.track, car: carById(cup.car) }, true);
+}
+
+/** After the flag: the next cup round, or the same race again. A cup round restarted midway stays that round. */
+function again() {
+  if (inCup) beginCup();
+  else begin(setup);
 }
 
 function setPaused(value) {
   paused = value;
   document.getElementById('paused').hidden = !value;
+}
+
+function togglePause() {
+  setPaused(!paused);
+  if (paused) music.stop();
+  else music.play(session.track.land);
 }
 
 function handleKeys() {
@@ -94,10 +116,10 @@ function handleKeys() {
     if (code === 'KeyM') sounds.toggleMute();
     if (mode === 'garage') menu.key(code);
     else if (code === 'Escape') toGarage();
-    else if (code === 'KeyR') begin(menu.current());
+    else if (code === 'KeyR') again();
     else if (code === 'KeyC') rig.cycle();
     else if (code === 'KeyP' && !results.open) togglePause();
-    else if (code === 'Enter' && results.open) begin(menu.current());
+    else if (code === 'Enter' && results.open) again();
   }
 }
 
@@ -112,27 +134,32 @@ function advance(command) {
   }
 }
 
+function showResults() {
+  results.show(session.race, inCup ? cup.score(session.race.results()) : null);
+  hud.show(false);
+}
+
 function render(dt) {
   const { race, view, circuit } = session;
+  const car = race.player.car;
   if (mode === 'garage') {
-    const car = race.player.car;
     view.update(0, rig.camera);
     rig.frame(car, car.heading, { angle: 0.75 + Math.sin(clock * 0.25) * 0.35, distance: 12.5, height: 3.4, look: 0.9, fov: 42, shift: -3.1 });
+    streaks.draw(0, false, session.track.weather, dt);
   } else {
     view.update(dt, rig.camera);
     if (race.phase === 'finished' && sinceFinish > 1.2) {
-      const car = race.player.car;
       rig.frame(car, car.heading, { angle: 0.7 + Math.sin(sinceFinish * 0.3) * 0.5, distance: 11, height: 3.2, look: 0.8, fov: 48, shift: -3.4 });
     } else if (race.phase === 'countdown' && race.time < -2.4) {
       // The start begins wide and swoops in behind the player's car.
-      const car = race.player.car;
       const t = Math.min(1, (-2.4 - race.time) / 1.8);
       rig.frame(car, car.heading, { angle: Math.PI - t * 0.9, distance: 9.2 + t * 5, height: 3.9 + t * 2, look: 1.4, fov: 56 });
       rig.reset();
     } else {
-      rig.chase(race.player.car, dt, clock);
+      rig.chase(car, dt, clock);
     }
-    streaks.draw(race.phase === 'finished' ? 0 : race.player.car.speed, race.player.car.boost > 0 && race.phase !== 'finished', session.track.theme === 'snow', dt);
+    const done = race.phase === 'finished';
+    streaks.draw(done ? 0 : car.speed, car.boost > 0 && !done, session.track.weather, dt);
     hud.update(race, session.ghost, dt);
   }
   circuit.follow(rig.focus, rig.camera);
@@ -154,10 +181,7 @@ function frame(now) {
     }
     if (session.race.phase === 'finished') {
       sinceFinish += dt;
-      if (sinceFinish > 2.6 && !results.open) {
-        results.show(session.race);
-        document.getElementById('hud').hidden = true;
-      }
+      if (sinceFinish > 2.6 && !results.open) showResults();
     }
   }
   sounds.drive(mode === 'race' && !results.open && !paused ? session.race.player.car : null);
@@ -167,11 +191,8 @@ function frame(now) {
 
 resize();
 
-const query = new URLSearchParams(location.search);
-if (query.has('photo')) {
-  // Photo mode drives a real race to a chosen moment and holds it, for screenshots.
-  const { stagePhoto } = await import('./photo/photo-mode.js');
-  stagePhoto(query.get('photo'), { session, rig, hud, results, streaks, renderer, menu });
+if (studio) {
+  window.emberline = { session, rig, hud, results, streaks, renderer, menu, cup };
 } else {
   toGarage();
   requestAnimationFrame(frame);

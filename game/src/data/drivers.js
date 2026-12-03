@@ -1,13 +1,19 @@
-// The seven rivals: each has a car, a paint of its own and a temper.
+// The eleven rivals: each has a car, a paint of its own and a temper.
 // pace scales the corner speeds it dares, lane is its favourite side of the road,
 // aggression is how little it cares about running into you.
 
+const rival = (name, car, paint, pace, lane, aggression) => ({ name, car, paint, pace, lane, aggression });
+
 export const RIVALS = [
-  { name: 'Vesper', car: 'stiletto', paint: 0xf2f4f8, pace: 1.03, lane: 0.2, aggression: 0.6 },
-  { name: 'Marrow', car: 'bullock', paint: 0x2f9e44, pace: 0.995, lane: -0.5, aggression: 1.0 },
-  { name: 'Juniper', car: 'pipit', paint: 0xff6fb5, pace: 1.015, lane: 0.55, aggression: 0.3 },
-  { name: 'Okapi', car: 'kestrel', paint: 0x1d6bff, pace: 1.0, lane: -0.2, aggression: 0.5 },
-  { name: 'Brisk', car: 'pipit', paint: 0xd7f000, pace: 0.985, lane: -0.65, aggression: 0.4 },
-  { name: 'Calder', car: 'stiletto', paint: 0xff6a00, pace: 0.975, lane: 0.65, aggression: 0.8 },
-  { name: 'Sable', car: 'bullock', paint: 0x3a3f4c, pace: 0.965, lane: 0.0, aggression: 0.7 },
+  rival('Vesper', 'stiletto', 0xf2f4f8, 1.03, 0.2, 0.6),
+  rival('Marrow', 'bullock', 0x2f9e44, 0.995, -0.5, 1.0),
+  rival('Juniper', 'pipit', 0xff6fb5, 1.015, 0.55, 0.3),
+  rival('Okapi', 'kestrel', 0x1d6bff, 1.0, -0.2, 0.5),
+  rival('Brisk', 'gecko', 0xd7f000, 0.99, -0.65, 0.4),
+  rival('Calder', 'anvil', 0xff6a00, 0.98, 0.65, 0.8),
+  rival('Sable', 'courier', 0x3a3f4c, 0.975, 0.0, 0.7),
+  rival('Ibis', 'halcyon', 0x00d2e6, 1.02, -0.35, 0.4),
+  rival('Fennec', 'gecko', 0xffd23f, 0.985, 0.35, 0.6),
+  rival('Quill', 'courier', 0x9b3df0, 0.97, -0.1, 0.5),
+  rival('Rook', 'anvil', 0x12141a, 0.99, 0.45, 0.9),
 ];

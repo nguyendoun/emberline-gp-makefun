@@ -1,6 +1,7 @@
-// The title screen: pick one of the circuits (drawn as their real shapes) and one of the cars.
+// The title screen: pick one of the circuits (drawn as their real shapes) and one of the cars,
+// then start a single race or the Ember Cup.
 
-import { TRACKS } from '../data/tracks.js';
+import { TRACKS } from '../tracks/index.js';
 import { CARS } from '../data/cars.js';
 import { buildPath } from '../track/path.js';
 
@@ -13,22 +14,24 @@ function drawShape(canvas, track) {
   g.beginPath();
   path.samples.forEach((s, i) => g[i ? 'lineTo' : 'moveTo'](...at(s)));
   g.closePath();
-  g.lineWidth = 4;
+  g.lineWidth = 5;
   g.lineJoin = 'round';
   g.strokeStyle = '#ffffff';
   g.stroke();
   g.fillStyle = '#ffd23f';
   const [x, y] = at(path.samples[0]);
-  g.fillRect(x - 3, y - 7, 6, 14);
+  g.fillRect(x - 3, y - 8, 6, 16);
   return path;
 }
 
-const bar = (label, value) => `<div class="stat"><small>${label}</small>${'<b></b>'.repeat(value)}${'<u></u>'.repeat(5 - value)}</div>`;
+const STATS = ['SPEED', 'GRIP', 'WEIGHT', 'DRIFT'];
+const bar = (value, i) => `<div class="stat"><small>${STATS[i]}</small>${'<b></b>'.repeat(value)}${'<u></u>'.repeat(5 - value)}</div>`;
 
-export function createGarageMenu({ onChange, onStart }) {
+export function createGarageMenu({ cup, onChange, onStart, onCup }) {
   const root = document.getElementById('menu');
   const trackRow = root.querySelector('.tracks');
   const carRow = root.querySelector('.cars');
+  const cupButton = root.querySelector('.cupStart');
   const choice = { track: 0, car: 0 };
 
   TRACKS.forEach((track, i) => {
@@ -41,8 +44,7 @@ export function createGarageMenu({ onChange, onStart }) {
   });
   CARS.forEach((car, i) => {
     const card = document.createElement('button');
-    card.innerHTML = `<strong><i style="background:#${car.paint.toString(16).padStart(6, '0')}"></i>${car.name}</strong><span>${car.tagline}</span>`
-      + bar('SPEED', car.bars.speed) + bar('GRIP', car.bars.grip) + bar('WEIGHT', car.bars.weight) + bar('DRIFT', car.bars.drift);
+    card.innerHTML = `<strong><i style="background:#${car.paint.toString(16).padStart(6, '0')}"></i>${car.name}</strong><span>${car.tagline}</span>${car.bars.map(bar).join('')}`;
     card.addEventListener('click', () => select('car', i));
     carRow.append(card);
   });
@@ -61,12 +63,14 @@ export function createGarageMenu({ onChange, onStart }) {
 
   const current = () => ({ track: TRACKS[choice.track], car: CARS[choice.car] });
   root.querySelector('.start').addEventListener('click', () => onStart(current()));
+  cupButton.addEventListener('click', onCup);
   mark();
 
   return {
     current,
     show(visible) {
       root.hidden = !visible;
+      cupButton.firstChild.textContent = cup.running && cup.round ? `RESUME CUP ${cup.round + 1}/${cup.rounds} ` : 'EMBER CUP ';
     },
     pick(trackId, carId) {
       choice.track = Math.max(0, TRACKS.findIndex((t) => t.id === trackId));
@@ -78,6 +82,7 @@ export function createGarageMenu({ onChange, onStart }) {
       if (code === 'ArrowRight' || code === 'KeyD') select('car', choice.car + 1);
       if (code === 'ArrowUp' || code === 'KeyW') select('track', choice.track - 1);
       if (code === 'ArrowDown' || code === 'KeyS') select('track', choice.track + 1);
+      if (code === 'KeyE') onCup();
       if (code === 'Enter' || code === 'Space') onStart(current());
     },
   };

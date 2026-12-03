@@ -1,5 +1,5 @@
 // Prints each circuit's length, tightest corner and the closest two separate stretches of road come.
-import { TRACKS } from '../game/src/data/tracks.js';
+import { TRACKS } from '../game/src/tracks/index.js';
 import { buildPath, findCorners, speedProfile } from '../game/src/track/path.js';
 
 for (const t of TRACKS) {

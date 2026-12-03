@@ -1,6 +1,6 @@
 // Holds what is on screen: the built circuit, the race running on it and everything that watches it.
 
-import { trackById } from './data/tracks.js';
+import { trackById } from './tracks/index.js';
 import { buildPath } from './track/path.js';
 import { buildCircuitScene } from './view/circuit-scene.js';
 import { createRaceView } from './view/race-view.js';

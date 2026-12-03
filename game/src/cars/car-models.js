@@ -1,31 +1,14 @@
-// Builds the four car bodies from primitives and side profiles. Each has its own silhouette:
-// an open-wheel single seater, a tall pickup, a long low wedge and a round bubble hatch.
+// Builds any car from its body design: paint and fittings welded, lamps, flames, wheels and
+// headlight beams. The open-wheeler, pickup, wedge and bubble hatch are drawn here.
 
 import * as THREE from 'three';
 import { part, weld, box, cylinder, ball, paintedMaterial } from '../track/shapes.js';
 import { puffTexture } from '../track/textures.js';
-
-const GLASS = 0x16263d;
-const DARK = 0x16171c;
-const CHROME = 0xcfd6e0;
-
-/** A side view, as [z, y] points, extruded across the car's width. A point of four numbers is a curve. */
-function profile(points, width, bevel = 0.1) {
-  const shape = new THREE.Shape();
-  shape.moveTo(points[0][0], points[0][1]);
-  for (const p of points.slice(1)) {
-    if (p.length === 4) shape.quadraticCurveTo(p[0], p[1], p[2], p[3]);
-    else shape.lineTo(p[0], p[1]);
-  }
-  const g = new THREE.ExtrudeGeometry(shape, { depth: width - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelOffset: -bevel, bevelSegments: 2, curveSegments: 8 });
-  g.rotateY(-Math.PI / 2);
-  g.translate(width / 2 - bevel, 0, 0);
-  return g;
-}
-
-const mirrored = (make) => [make(1), make(-1)];
+import { profile, mirrored, GLASS, DARK, CHROME } from './body-kit.js';
+import { buggy, roadster, van, prototype } from './special-bodies.js';
 
 const BODIES = {
+  buggy, roadster, van, prototype,
   formula(paint, trim) {
     return {
       wheels: { front: [1.12, 0.46, 1.55, 0.46, 0.44], rear: [1.1, 0.55, -1.45, 0.55, 0.62] },
@@ -182,7 +165,7 @@ export function buildCar(spec, paint = spec.paint, { ghost = false, headlights =
     for (const s of [-1, 1]) {
       const pivot = new THREE.Group();
       pivot.position.set(s * x, y, z);
-      const w = wheel(radius, width, spec.shape === 'truck' ? 0xaab2bd : 0xd9dee6);
+      const w = wheel(radius, width, ['truck', 'buggy', 'van'].includes(spec.shape) ? 0x8b95a5 : spec.shape === 'roadster' ? 0xffd23f : 0xd9dee6);
       pivot.add(w);
       group.add(pivot);
       wheels.push({ mesh: w, radius });

@@ -1,17 +1,15 @@
-// The big shapes that make each circuit memorable: a striped lighthouse, a red stone arch with
-// hot-air balloons, and a wall of snowy peaks around a frozen lake.
+// The big shapes that make each circuit memorable. The lighthouse, the stone arches and balloons
+// and the snowy peaks are built here; the other circuits bring their own from ../landmarks/.
 
 import * as THREE from 'three';
 import { WALL_HALF } from './path.js';
-import { part, weld, paintedMaterial, box, cylinder, cone, ball, rock } from './shapes.js';
+import { part, solid, box, cylinder, cone, ball, rock } from './shapes.js';
 import { createRandom } from '../core/random.js';
-
-const solid = (parts, x, y, z, shadow = true) => {
-  const mesh = new THREE.Mesh(weld(parts), paintedMaterial());
-  mesh.position.set(x, y, z);
-  mesh.castShadow = shadow;
-  return mesh;
-};
+import { harbourCranes } from '../landmarks/harbour-cranes.js';
+import { neonTowers } from '../landmarks/neon-towers.js';
+import { windmillWoods } from '../landmarks/windmill.js';
+import { volcano } from '../landmarks/volcano.js';
+import { windTurbines } from '../landmarks/wind-turbines.js';
 
 /** A free spot beside the road at distance s, `lateral` metres to the left. */
 const beside = (path, terrain, s, lateral) => {
@@ -122,8 +120,9 @@ function snowLandmarks(path, terrain) {
   return group;
 }
 
-export function buildLandmarks(path, terrain, kind) {
-  if (kind === 'coast') return lighthouse(path, terrain);
-  if (kind === 'canyon') return canyonLandmarks(path, terrain);
-  return snowLandmarks(path, terrain);
-}
+const BUILDERS = {
+  lighthouse, redrock: canyonLandmarks, frostpine: snowLandmarks,
+  stormbreak: harbourCranes, neon: neonTowers, amberwood: windmillWoods, cinder: volcano, saltmirror: windTurbines,
+};
+
+export const buildLandmarks = (path, terrain, track) => BUILDERS[track.id](path, terrain);

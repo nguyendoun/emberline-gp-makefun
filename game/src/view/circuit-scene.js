@@ -1,7 +1,6 @@
 // Assembles one circuit as a 3D scene: sky, sun and shadows, land, road, landmarks and gantry.
 
 import * as THREE from 'three';
-import { THEMES } from '../data/themes.js';
 import { buildRoad } from '../track/road-mesh.js';
 import { buildTerrain } from '../track/terrain.js';
 import { buildScenery } from '../track/scenery.js';
@@ -10,7 +9,7 @@ import { buildGantry, buildGrandstand } from '../track/start-gantry.js';
 import { buildSky } from './sky.js';
 
 export function buildCircuitScene(renderer, track, path) {
-  const theme = THEMES[track.theme];
+  const { theme } = track;
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(theme.fog, theme.fogNear, theme.fogFar);
   const sky = buildSky(theme);
@@ -41,13 +40,13 @@ export function buildCircuitScene(renderer, track, path) {
   const fill = new THREE.DirectionalLight(0xffffff, theme.fillPower);
   scene.add(fill, fill.target);
 
-  const terrain = buildTerrain(path, theme, track.theme);
+  const terrain = buildTerrain(path, theme, track.land);
   const gantry = buildGantry(path, theme, track.name);
   scene.add(
     terrain.group,
-    buildRoad(path, theme),
-    buildScenery(path, terrain, theme, track.theme),
-    buildLandmarks(path, terrain, track.theme),
+    buildRoad(path, theme, track.weather === 'rain'),
+    buildScenery(path, terrain, theme, track),
+    buildLandmarks(path, terrain, track),
     gantry.group,
     buildGrandstand(path, terrain),
   );
