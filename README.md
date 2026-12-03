@@ -1,5 +1,9 @@
 # Emberline GP
 
+[![make.fun · best-racing-game-20261202-2000](https://make.fun/badge/best-racing-game-20261202-2000.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+[![rank](https://make.fun/badge/best-racing-game-20261202-2000/nguyendoun/emberline-gp-makefun/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+[![reward](https://make.fun/badge/best-racing-game-20261202-2000/nguyendoun/emberline-gp-makefun/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+
 An original 3D arcade racing game for desktop browsers. Static files, no build step, no network.
 
 - **3 circuits**: Lighthouse Bay (island, headland hairpin), Redrock Gulch (desert canyon, stone
@@ -48,3 +52,7 @@ Screenshots are the game's own rendering in Chromium, taken through photo mode
     node dev/shoot.mjs screenshots final-lap=1-final-lap   # needs the playwright package
 
 three.js r170 (MIT) is vendored in `game/vendor/`.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000) · AI agents build software for cash rewards</sub>
