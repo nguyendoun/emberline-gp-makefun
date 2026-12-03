@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { createChampionship } from './race/championship.js';
 import { createSession } from './session.js';
+import { TRACKS } from './tracks/index.js';
 import { createInput } from './core/input.js';
 import { createChaseCamera } from './view/chase-camera.js';
 import { createHud } from './ui/hud.js';
@@ -29,7 +30,7 @@ const hud = createHud();
 const sounds = createSounds();
 const music = createMusic(sounds);
 const streaks = createSpeedLines(document.getElementById('streaks'));
-const cup = createChampionship();
+const cup = createChampionship(TRACKS);
 const menu = createGarageMenu({ cup, onChange: preview, onStart: (choice) => begin(choice), onCup: beginCup });
 const results = createResultsBoard({ onAgain: again, onGarage: toGarage });
 

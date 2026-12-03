@@ -1,6 +1,6 @@
 import { createCar, stepCar } from '../cars/car-physics.js';
-import { resolveCollisions, draftAmount } from '../cars/collisions.js';
 import { createDriver, drive } from '../cars/rival-driver.js';
+import { resolveCollisions, draftAmount } from '../cars/collisions.js';
 import { carById } from '../data/cars.js';
 import { RIVALS } from '../data/drivers.js';
 import { createRandom } from '../core/random.js';
