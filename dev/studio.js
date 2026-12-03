@@ -48,6 +48,19 @@ function alongside(race) {
   }) ? 1 : 0;
 }
 
+/** What reads as action in a still: a charged drift throwing sparks, a slipstream, rivals sliding or boosting ahead. */
+function drama(race) {
+  const me = race.player.car;
+  let score = (me.drifting ? 3 : 0) + (me.drifting && me.charge > 0.6 ? 4 : 0) + (me.draft > 0.3 ? 1.5 : 0);
+  for (const e of race.entries) {
+    const dx = e.car.x - me.x, dz = e.car.z - me.z;
+    const ahead = dx * Math.sin(me.course) + dz * Math.cos(me.course);
+    const side = Math.abs(dx * Math.cos(me.course) - dz * Math.sin(me.course));
+    if (!e.isPlayer && ahead > 4 && ahead < 30 && side < 10 && (e.car.drifting || e.car.boost > 0)) score += 2;
+  }
+  return score;
+}
+
 const SCENES = {
   // The cover: a late-race fight at Lighthouse Bay's headland hairpin.
   duel: {
@@ -60,9 +73,26 @@ const SCENES = {
       const bearing = angleDelta(Math.atan2(at.x - me.x, at.z - me.z), me.course + 0.2);
       if (Math.abs(bearing) > 0.5) return -99;
       const advice = coach.advise(me);
-      return company(race).score + alongside(race) * 6 + (me.drifting ? 4 : 0) + (advice?.state === 'brake' ? 3 : 0) + (me.lap === 2 ? 4 : 0);
+      return company(race).score + alongside(race) * 6 + drama(race) + (advice?.state === 'brake' ? 3 : 0) + (me.lap === 2 ? 4 : 0);
     },
     camera: { angle: Math.PI + 0.2, distance: 9.4, height: 4.1, look: 2.8, fov: 66 },
+  },
+  // The cover: out of a drift round the lighthouse hairpin with the boost burning and two rivals alongside.
+  // The moment was found with slide?rank=2 below and is pinned here by its seed and time; the camera
+  // stands low to the car's rear left and looks up, so the whole lighthouse stands in the frame.
+  boost: {
+    track: 'lighthouse', car: 'kestrel', pace: 1.035, seed: 19, at: 57.68,
+    camera: { angle: 2.47, distance: 10.2, height: 3.4, look: 5.4, fov: 76 },
+  },
+  // A charged drift anywhere on Lighthouse Bay, with company: the search the cover's moment came from.
+  slide: {
+    track: 'lighthouse', car: 'kestrel', seeds: 24, pace: 1.035, spot: [240, 190], reach: 400,
+    score(race) {
+      const me = race.player.car;
+      if (me.lap < 1 || me.scrape > 0 || me.offroad || !me.drifting || me.charge < 0.3) return -99;
+      return company(race).score + alongside(race) * 4 + drama(race) + me.charge * 3 + (me.lap === 2 ? 4 : 0);
+    },
+    camera: { angle: Math.PI + 0.25, distance: 8.8, height: 3.6, look: 2.4, fov: 68 },
   },
   rain: {
     track: 'stormbreak', car: 'bullock', seeds: 14, pace: 1.06, crane: 0.44, reach: 28,
@@ -99,9 +129,12 @@ function search(scene, track) {
   if (scene.finish) return { ...best, seed: luckiest(track, path, scene, 1, scene.seeds).seed };
   if (!scene.score) return best;
   const anchor = scene.spot ? { x: scene.spot[0], z: scene.spot[1] } : path.pointAt(path.length * scene.crane - 27);
+  // The best moment of each seed's race; rank picks among them, 0 being the best of all.
+  const moments = [];
   for (let seed = 1; seed <= scene.seeds; seed++) {
     const race = make(track, path, scene, seed);
     const coach = createCoach(race);
+    best = { score: -Infinity, seed, at: 60 };
     for (let n = 0; race.phase !== 'finished' && n < 40000; n++) {
       race.step(autopilot(race), STEP);
       race.events.length = 0;
@@ -110,8 +143,9 @@ function search(scene, track) {
       const score = scene.score(race, coach);
       if (score > best.score) best = { score, seed, at: race.time };
     }
+    moments.push(best);
   }
-  return best;
+  return moments.sort((a, b) => b.score - a.score)[scene.rank ?? 0];
 }
 
 /** Of the races with seeds from..from+tries-1, played whole in the bare simulation, the one the player finishes highest in. */
@@ -149,9 +183,14 @@ export async function stage(name, overrides = {}) {
     return hold(renderer, session, rig);
   }
   const scene = { ...SCENES[name], ...overrides };
+  // Camera settings can be overridden one by one: duel?height=3&fov=70
+  scene.camera = { ...scene.camera };
+  for (const key of ['angle', 'distance', 'height', 'look', 'fov', 'shift']) if (key in overrides) scene.camera[key] = overrides[key];
   const track = trackById(scene.track);
   if (scene.cup) playEarlierRounds(cup, scene);
-  const found = search(scene, track);
+  // A scene that names both its seed and its moment needs no search.
+  const pinned = scene.seed !== undefined && scene.at !== undefined && !scene.finish;
+  const found = pinned ? { score: 0 } : search(scene, track);
   if (scene.seed !== undefined) found.seed = scene.seed;
   if (scene.at !== undefined) found.at = scene.at;
 

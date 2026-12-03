@@ -24,7 +24,7 @@ small { letter-spacing: .12em; font-weight: 700; }
 #tower .me { background: var(--gold); color: #10131d; }
 #tower .me em { color: #10131d; }
 
-#headline { position: absolute; top: 14px; left: 50%; transform: translateX(-50%) skewX(-8deg); min-width: 440px; max-width: calc(100% - 540px); text-align: center; padding: 8px 26px 7px; background: rgba(var(--ink), .86); border-bottom: 5px solid var(--gold); white-space: nowrap; }
+#headline { position: absolute; top: 14px; left: 50%; transform: translateX(-50%) skewX(-8deg); min-width: 300px; max-width: calc(100% - 540px); text-align: center; padding: 8px 26px 7px; background: rgba(var(--ink), .86); border-bottom: 5px solid var(--gold); white-space: nowrap; }
 #headline strong { display: block; font: italic 900 27px/1.15 var(--black); }
 #headline span { font-size: 15px; font-weight: 700; color: #c4cee6; letter-spacing: .05em; }
 #headline[data-mood="hot"] { background: rgba(196, 30, 28, .93); border-color: #fff; }
