@@ -1,4 +1,5 @@
-// Counts the source text the dossier has to hold: total bytes, indentation and comment lines.
+// Counts the source text the dossier has to hold, by the kit's definition of source: .html, .js,
+// .css and .json under game/, leaving out vendor/ and *.min.* files. Prints bytes, indentation and comments.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +10,7 @@ const walk = (dir) => {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, e.name);
     if (e.isDirectory()) { if (e.name !== 'vendor') walk(path); continue; }
-    if (!/\.(js|css|html|json)$/.test(e.name)) continue;
+    if (!/\.(js|css|html|json)$/.test(e.name) || /\.min\.(js|mjs|css)$/.test(e.name)) continue;
     const text = readFileSync(path, 'utf8');
     files++;
     total += Buffer.byteLength(text);

@@ -82,7 +82,7 @@ const SCENES = {
   // stands low to the car's rear left and looks up, so the whole lighthouse stands in the frame.
   boost: {
     track: 'lighthouse', car: 'kestrel', pace: 1.035, seed: 19, at: 57.68,
-    camera: { angle: 2.47, distance: 10.2, height: 3.4, look: 5.4, fov: 76 },
+    camera: { angle: 2.5, distance: 10.6, height: 3.4, look: 5.1, fov: 76 },
   },
   // A charged drift anywhere on Lighthouse Bay, with company: the search the cover's moment came from.
   slide: {

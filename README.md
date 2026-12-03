@@ -54,13 +54,22 @@ Mouse: hold the left button to drive and steer with the pointer; the right butto
     game/src/fx         skid marks, particles, speed lines, confetti
     game/src/audio      synthesised car sounds and music
     game/src/ui         garage, HUD, headline, corner call-out, minimap, results, standings
+    game/styles         the two stylesheets, minified
+    dev/styles          the same stylesheets as written; `node dev/minify-css.mjs` after editing one
     dev/                headless checks: tracks, balance, play tests, screenshot studio
 
-Screenshots are the game's own rendering in Chromium, taken by `dev/shoot.mjs` with
-`dev/studio.js`, which runs the real race with the player's car on autopilot, picks a moment and
-holds the frame (for the grid and cup shots, and the others, the camera is placed by the script):
+In a window under 900 px wide the HUD turns compact: the banner runs across the top and only the
+big numbers stay.
 
-    node dev/shoot.mjs screenshots duel:1-lighthouse-duel   # needs the playwright package
+Screenshots are the game's own rendering in Chromium, taken by `dev/shoot.mjs` with
+`dev/studio.js`, which runs the real race with the player's car driven by its own driver (the one
+that brings it home after the flag), picks a moment, places the camera and holds the frame. The
+cover is shot in a 1280x800 window, the other three in an 800x500 window on a denser display, so
+every picture is 1280x800 and the small ones show the compact HUD:
+
+    # needs the playwright package
+    node dev/shoot.mjs screenshots boost:1-lighthouse-boost rain@800x500:2-rain-race start@800x500:3-night-grid cup@800x500:4-ember-cup
+    node dev/contact-sheet.mjs screenshots out/sheet.jpg     # the sheet as the judge sees it
 
 three.js r170 (MIT) is vendored in `game/vendor/`.
 

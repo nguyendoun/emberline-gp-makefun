@@ -17,7 +17,7 @@ export function createSpeedLines(canvas) {
 			}
 			g.clearRect(0, 0, w, h);
 			weatherFall(g, w, h, weather, Math.abs(speed), dt);
-			const force = clamp(smooth(34, 74, speed) + (boosting ? 0.55 : 0), 0, 1.3);
+			const force = clamp(smooth(30, 70, speed) + (boosting ? 0.6 : 0), 0, 1.3);
 			if (force <= 0.02) return;
 			const cx = w / 2, cy = h * 0.46, reach = Math.hypot(w, h) / 2;
 			if (boosting) {
@@ -29,9 +29,9 @@ export function createSpeedLines(canvas) {
 			}
 			for (const s of streaks) {
 				s.at = (s.at + dt * (0.9 + force * 1.5)) % 1;
-				const near = (0.48 + s.at * 0.55) * reach, far = near + 0.1 * s.len * (0.4 + force) * reach;
+				const near = (0.46 + s.at * 0.55) * reach, far = near + 0.16 * s.len * (0.4 + force) * reach;
 				const cos = Math.cos(s.angle), sin = Math.sin(s.angle);
-				g.strokeStyle = boosting ? `rgba(170,228,255,${0.6 * s.at + 0.15})` : `rgba(255,255,255,${0.4 * s.at * force})`;
+				g.strokeStyle = boosting ? `rgba(170,228,255,${0.65 * s.at + 0.2})` : `rgba(255,255,255,${0.55 * s.at * force})`;
 				g.lineWidth = s.width * (0.5 + s.at);
 				g.beginPath();
 				g.moveTo(cx + cos * near, cy + sin * near);
