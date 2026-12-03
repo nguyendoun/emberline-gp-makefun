@@ -8,27 +8,22 @@ import { createRace } from './race/race-session.js';
 import { createGhost } from './race/ghost-lap.js';
 
 export function createSession(renderer) {
-  let circuit = null;
-  let builtFor = null;
-  const session = {
-    track: null, path: null, race: null, view: null, ghost: null,
-    get circuit() { return circuit; },
-    /** Lines a fresh field up on the grid, building the circuit first when it changed. */
-    load(trackId, carId, { seed = 7, autoPlayer = false, autoPace, ghostId = trackId } = {}) {
-      const track = trackById(trackId);
-      session.view?.dispose();
-      if (builtFor !== track.id) {
-        circuit?.dispose();
-        session.path = buildPath(track.points);
-        circuit = buildCircuitScene(renderer, track, session.path);
-        builtFor = track.id;
-      }
-      session.track = track;
-      session.ghost = createGhost(ghostId);
-      session.race = createRace(track, session.path, carId, seed, { autoPlayer, autoPace });
-      session.view = createRaceView(circuit, session.race, track, session.ghost);
-      return session.race;
-    },
-  };
-  return session;
+	const session = {
+		track: null, path: null, circuit: null, race: null, view: null, ghost: null,
+		load(trackId, carId, seed = 7) {
+			const track = trackById(trackId);
+			session.view?.dispose();
+			if (session.track !== track) {
+				session.circuit?.dispose();
+				session.track = track;
+				session.path = buildPath(track.points);
+				session.circuit = buildCircuitScene(renderer, track, session.path);
+			}
+			session.ghost = createGhost(track.id);
+			session.race = createRace(track, session.path, carId, seed);
+			session.view = createRaceView(session.circuit, session.race, track, session.ghost);
+			return session.race;
+		},
+	};
+	return session;
 }

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Emberline GP</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./styles/hud.css">
-<link rel="stylesheet" href="./styles/screens.css">
+<link rel="stylesheet" href="./styles/hud.min.css">
+<link rel="stylesheet" href="./styles/screens.min.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -14,59 +14,59 @@
 <canvas id="streaks" aria-hidden="true"></canvas>
 
 <div id="hud" hidden>
-  <section id="standing" class="panel">
-    <div class="rank"><small>POSITION</small><strong><span id="place">1</span><span id="field">/12</span></strong></div>
-    <div class="rank"><small>LAP</small><strong id="lap">1/3</strong></div>
-    <dl>
-      <dt>RACE</dt><dd id="clock">0:00.00</dd>
-      <dt>THIS LAP</dt><dd id="lapClock">0:00.00</dd>
-      <dt>GHOST LAP</dt><dd id="ghostTime">set one</dd>
-    </dl>
-  </section>
-  <ol id="tower" class="panel"></ol>
-  <div id="headline" data-mood="plain"><strong></strong><span></span></div>
-  <section id="map" class="panel"><small id="trackName"></small><canvas id="minimap" width="212" height="170"></canvas></section>
-  <div id="corner" data-state="go" hidden><b>↰</b><div><strong></strong><span></span></div></div>
-  <section id="speedo">
-    <canvas id="dial" width="300" height="200"></canvas>
-    <div class="readout"><strong id="speed">0</strong><small>km/h</small><span>GEAR <b id="gear">N</b></span></div>
-  </section>
-  <section id="boostBox">
-    <div id="draft">≫ SLIPSTREAM</div>
-    <div id="boost" data-tier="none"><i></i></div>
-    <small id="boostLabel">DRIFT BOOST</small>
-  </section>
-  <footer id="strip">8 CIRCUITS <i></i> 8 CARS <i></i> 11 RIVALS <i></i> RAIN &amp; NIGHT <i></i> EMBER CUP <i></i> BRAKE LINE <i></i> DRIFT BOOST <i></i> SLIPSTREAM <i></i> GHOST LAP</footer>
-  <div id="lights" hidden><div><i></i><i></i><i></i><i></i><i></i></div><strong id="count">3</strong></div>
-  <div id="paused" hidden><strong>PAUSED</strong><span>P resume · R restart · C camera · ESC garage</span></div>
+	<section id="standing" class="panel">
+		<div class="rank"><small>POSITION</small><strong><span id="place">1</span><span id="field">/12</span></strong></div>
+		<div class="rank"><small>LAP</small><strong id="lap">1/3</strong></div>
+		<dl>
+			<dt>RACE</dt><dd id="clock">0:00.00</dd>
+			<dt>THIS LAP</dt><dd id="lapClock">0:00.00</dd>
+			<dt>GHOST LAP</dt><dd id="ghostTime">set one</dd>
+		</dl>
+	</section>
+	<ol id="tower" class="panel"></ol>
+	<div id="headline" data-mood="plain"><strong></strong><span></span></div>
+	<section id="map" class="panel"><small id="trackName"></small><canvas id="minimap" width="212" height="170"></canvas></section>
+	<div id="corner" data-state="go" hidden><b>↰</b><strong></strong><span></span></div>
+	<section id="speedo">
+		<canvas id="dial" width="300" height="200"></canvas>
+		<div class="readout"><strong id="speed">0</strong><small>km/h</small><span>GEAR <b id="gear">N</b></span></div>
+	</section>
+	<section id="boostBox">
+		<div id="draft">≫ SLIPSTREAM</div>
+		<div id="boost" data-tier="none"><i></i></div>
+		<small id="boostLabel">DRIFT BOOST</small>
+	</section>
+	<footer id="strip">8 CIRCUITS <i></i> 8 CARS <i></i> 11 RIVALS <i></i> RAIN &amp; NIGHT <i></i> EMBER CUP <i></i> BRAKE LINE <i></i> DRIFT BOOST <i></i> SLIPSTREAM <i></i> GHOST LAP</footer>
+	<div id="lights" hidden><div><i></i><i></i><i></i><i></i><i></i></div><strong id="count">3</strong></div>
+	<div id="paused" hidden><strong>PAUSED</strong><span>P resume · R restart · C camera · ESC garage</span></div>
 </div>
 
 <div id="menu" hidden>
-  <header><h1>EMBERLINE <em>GP</em></h1><p>8 circuits · 8 cars · 11 rivals · rain &amp; night races · Ember Cup championship</p></header>
-  <div class="pickers">
-    <h3>CIRCUIT <small>↑ ↓</small></h3><div class="tracks"></div>
-    <h3>CAR <small>← →</small></h3><div class="cars"></div>
-  </div>
-  <div class="starts">
-    <button class="start">START RACE <small>ENTER</small></button>
-    <button class="cupStart">EMBER CUP <small>E</small></button>
-  </div>
-  <p class="keys">W / ↑ gas · S / ↓ brake · A D / ← → steer · SPACE + steer to drift, release to boost · follow the road arrows and brake on red · tap gas on the fifth lamp for a perfect launch · mouse: hold left to drive, right to brake · C camera · P pause · R restart · M mute</p>
+	<header><h1>EMBERLINE <em>GP</em></h1><p>8 circuits · 8 cars · 11 rivals · rain &amp; night races · Ember Cup championship</p></header>
+	<div class="pickers">
+		<h3>CIRCUIT <small>↑ ↓</small></h3><div class="tracks"></div>
+		<h3>CAR <small>← →</small></h3><div class="cars"></div>
+	</div>
+	<div class="starts">
+		<button class="start">START RACE <small>ENTER</small></button>
+		<button class="cupStart">EMBER CUP <small>E</small></button>
+	</div>
+	<p class="keys">W / ↑ gas · S / ↓ brake · A D / ← → steer · SPACE + steer to drift, release to boost · follow the road arrows and brake on red · tap gas on the fifth lamp for a perfect launch · mouse: hold left to drive, right to brake · C camera · P pause · R restart · M mute</p>
 </div>
 
 <div id="results" hidden>
-  <div class="board">
-    <h2>FINISHED</h2><p></p>
-    <table><thead><tr><th>#</th><th>DRIVER</th><th>CAR</th><th>TIME</th><th>BEST LAP</th></tr></thead><tbody></tbody></table>
-    <div class="laps"></div>
-    <div class="feats"></div>
-    <div class="actions"><button data-again>RACE AGAIN <small>R</small></button><button data-garage>GARAGE <small>ESC</small></button></div>
-  </div>
-  <div class="board cup" hidden>
-    <h3></h3><p></p>
-    <table><thead><tr><th>#</th><th>DRIVER</th><th>ROUND</th><th>PTS</th></tr></thead><tbody></tbody></table>
-    <small></small>
-  </div>
+	<div class="board">
+		<h2>FINISHED</h2><p></p>
+		<table><thead><tr><th>#</th><th>DRIVER</th><th>CAR</th><th>TIME</th><th>BEST LAP</th></tr></thead><tbody></tbody></table>
+		<div class="laps"></div>
+		<div class="feats"></div>
+		<div class="actions"><button data-again>RACE AGAIN <small>R</small></button><button data-garage>GARAGE <small>ESC</small></button></div>
+	</div>
+	<div class="board cup" hidden>
+		<h3></h3><p></p>
+		<table><thead><tr><th>#</th><th>DRIVER</th><th>ROUND</th><th>PTS</th></tr></thead><tbody></tbody></table>
+		<small></small>
+	</div>
 </div>
 
 <script type="module" src="./src/main.js"></script>

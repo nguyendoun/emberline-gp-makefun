@@ -7,6 +7,7 @@ import { createRace } from '/src/race/race-session.js';
 import { buildPath } from '/src/track/path.js';
 import { createCoach } from '/src/coaching/corner-advice.js';
 import { angleDelta } from '/src/core/math.js';
+import { drive } from '/src/cars/rival-driver.js';
 
 const STEP = 1 / 120;
 const IDLE = { throttle: 0, brake: 0, steer: 0, drift: false };
@@ -82,7 +83,13 @@ const SCENES = {
   cup: { track: 'cinder', car: 'gecko', seeds: 1, pace: 1.085, finish: true, cup: true, face: 0.6, camera: { angle: Math.PI, distance: 14, height: 4.6, look: 6.5, fov: 62, shift: 0 } },
 };
 
-const make = (track, path, scene, seed) => createRace(track, path, scene.car, seed, { autoPlayer: true, autoPace: scene.pace ?? 1.02 });
+/** The player's car is driven by its own driver, the one that brings it home after the flag in the game. */
+const autopilot = (race) => (race.phase === 'racing' ? drive(race.player.driver, race.path, race.entries.map((e) => e.car), null, race.time, STEP) : IDLE);
+const paced = (race, scene) => {
+  race.player.driver.persona.pace = scene.pace ?? 1.02;
+  return race;
+};
+const make = (track, path, scene, seed) => paced(createRace(track, path, scene.car, seed), scene);
 
 /** Plays seeds in the bare simulation and returns the seed and race time that score highest. */
 function search(scene, track) {
@@ -94,7 +101,7 @@ function search(scene, track) {
     const race = make(track, path, scene, seed);
     const coach = createCoach(race);
     for (let n = 0; race.phase !== 'finished' && n < 40000; n++) {
-      race.step(IDLE, STEP);
+      race.step(autopilot(race), STEP);
       race.events.length = 0;
       const me = race.player.car;
       if (n % 2 || Math.hypot(me.x - anchor.x, me.z - anchor.z) > scene.reach) continue;
@@ -112,7 +119,7 @@ function playEarlierRounds(cup, scene) {
     const track = cup.track, path = buildPath(track.points);
     const race = make(track, path, scene, 11 + cup.round);
     for (let n = 0; race.phase !== 'finished' && n < 60000; n++) {
-      race.step(IDLE, STEP);
+      race.step(autopilot(race), STEP);
       race.events.length = 0;
     }
     cup.score(race.results());
@@ -123,7 +130,6 @@ export async function stage(name, overrides = {}) {
   const { session, rig, hud, results, streaks, renderer, menu, cup } = window.emberline;
   if (!SCENES[name]) {
     const track = trackById(overrides.track ?? TRACKS[0].id), car = overrides.car ?? 'kestrel';
-    menu.pick(track.id, car);
     const race = session.load(track.id, car);
     menu.show(true);
     rig.frame(race.player.car, race.player.car.heading, { angle: 0.75, distance: 12.5, height: 3.4, look: 0.9, fov: 42, shift: -3.1 });
@@ -138,12 +144,12 @@ export async function stage(name, overrides = {}) {
   if (scene.seed !== undefined) found.seed = scene.seed;
   if (scene.at !== undefined) found.at = scene.at;
 
-  const race = session.load(track.id, scene.car, { seed: found.seed, autoPlayer: true, autoPace: scene.pace ?? 1.02, ghostId: `studio-${name}` });
+  const race = paced(session.load(track.id, scene.car, found.seed), scene);
   hud.show(true);
   hud.begin(race);
   const tick = () => {
     for (let k = 0; k < 2; k++) {
-      race.step(IDLE, STEP);
+      race.step(autopilot(race), STEP);
       session.ghost.record(race);
       for (const event of race.events.splice(0)) hud.react(event);
     }
