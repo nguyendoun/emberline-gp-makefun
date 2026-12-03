@@ -1,0 +1,156 @@
+// One race from the grid to the flag: the countdown and launch, eight cars stepping together,
+// lap times, positions, time gaps and the events the HUD and sounds react to.
+
+import { createCar, stepCar } from '../cars/car-physics.js';
+import { resolveCollisions, draftAmount } from '../cars/collisions.js';
+import { createDriver, drive } from '../cars/rival-driver.js';
+import { CARS, carById } from '../data/cars.js';
+import { RIVALS } from '../data/drivers.js';
+import { createRandom } from '../core/random.js';
+
+export const COUNTDOWN = 4.2;
+const PLAYER_SLOT = 5;
+const GATE = 15;
+
+export function createRace(track, path, carId, seed = 7, { autoPlayer = false } = {}) {
+  const random = createRandom(seed);
+  const entries = [];
+  const rivals = RIVALS.slice();
+  for (let slot = 0; slot < 8; slot++) {
+    const isPlayer = slot === PLAYER_SLOT;
+    const persona = isPlayer
+      ? { name: 'You', car: carId, paint: carById(carId).paint, pace: 1.015, lane: 0.1, aggression: 0.5 }
+      : rivals.shift();
+    const spec = CARS.find((c) => c.id === persona.car);
+    const car = createCar(spec, path, -7 - slot * 5.5, slot % 2 ? -3.4 : 3.4);
+    entries.push({
+      name: persona.name, paint: persona.paint, spec, car, isPlayer,
+      driver: createDriver(persona, car, path, track.grip, random),
+      laps: [], lapStart: 0, lapsDone: car.lap, finished: false, finishTime: Infinity,
+      stamps: [], position: slot + 1, topSpeed: 0,
+    });
+  }
+  const player = entries[PLAYER_SLOT];
+  const events = [];
+  const race = {
+    track, path, entries, player, events,
+    time: -COUNTDOWN, phase: 'countdown', order: entries.slice(),
+    gasSince: null, overtakes: 0, autoPlayer, driftBoosts: 0, bestLap: Infinity,
+  };
+
+  const emit = (type, data = {}) => events.push({ type, ...data });
+
+  function launch(command) {
+    if (command.throttle > 0 && race.gasSince === null) race.gasSince = race.time;
+    if (command.throttle === 0) race.gasSince = null;
+  }
+
+  function judgeLaunch() {
+    if (race.gasSince === null) return;
+    if (race.gasSince > -0.55) {
+      player.car.boost = 1.1;
+      emit('perfectStart');
+    } else if (race.gasSince < -1.5) {
+      player.car.spin = 0.65;
+      emit('wheelspin');
+    }
+  }
+
+  function countLaps(entry) {
+    const { car } = entry;
+    if (car.lap <= entry.lapsDone) return;
+    entry.lapsDone = car.lap;
+    if (car.lap <= 0 || entry.finished) return;
+    const lapTime = race.time - entry.lapStart;
+    entry.lapStart = race.time;
+    entry.laps.push(lapTime);
+    race.bestLap = Math.min(race.bestLap, lapTime);
+    if (car.lap >= track.laps) {
+      entry.finished = true;
+      entry.finishTime = race.time;
+      if (entry.isPlayer) {
+        race.phase = 'finished';
+        emit('finish', { position: standings().indexOf(entry) + 1 });
+      }
+    } else if (entry.isPlayer) {
+      emit(car.lap === track.laps - 1 ? 'finalLap' : 'lap', { lapTime });
+    }
+  }
+
+  function standings() {
+    return entries.slice().sort((a, b) => (a.finishTime - b.finishTime) || (b.car.progress - a.car.progress));
+  }
+
+  race.step = (command, dt) => {
+    if (race.phase === 'countdown') {
+      const before = race.time;
+      race.time += dt;
+      launch(command);
+      for (const mark of [-3, -2, -1]) if (before < mark && race.time >= mark) emit('count', { value: -mark });
+      if (race.time >= 0) {
+        race.phase = 'racing';
+        emit('go');
+        if (!autoPlayer) judgeLaunch();
+      }
+      return;
+    }
+    race.time += dt;
+    const cars = entries.map((e) => e.car);
+    for (const entry of entries) {
+      const { car } = entry;
+      const piloted = entry.isPlayer && !autoPlayer && !entry.finished;
+      let wish = command;
+      if (!piloted) {
+        wish = race.time < entry.driver.reaction && !entry.isPlayer
+          ? { throttle: 0, brake: 0, steer: 0, drift: false }
+          : drive(entry.driver, path, cars, entry.isPlayer ? null : player.car, race.time, dt);
+        if (entry.finished) wish = { ...wish, throttle: car.speed < 28 ? wish.throttle : 0 };
+      }
+      car.draft = draftAmount(car, cars);
+      stepCar(car, wish, path, track.grip, dt);
+      entry.topSpeed = Math.max(entry.topSpeed, car.speed);
+    }
+    resolveCollisions(cars);
+    for (const entry of entries) {
+      countLaps(entry);
+      const gate = Math.floor((entry.car.progress + path.length) / GATE);
+      while (entry.stamps.length <= gate) entry.stamps.push(race.time);
+      for (const type of entry.car.events.splice(0)) {
+        if (entry.isPlayer) {
+          if (type === 'blueBoost' || type === 'goldBoost') race.driftBoosts++;
+          emit(type);
+        }
+      }
+    }
+    race.order = standings();
+    const now = race.order.indexOf(player) + 1;
+    if (now < player.position && race.time > 4 && !player.finished) {
+      race.overtakes++;
+      emit('overtake', { position: now, name: race.order[now]?.name });
+    }
+    race.order.forEach((e, i) => { e.position = i + 1; });
+  };
+
+  /** Seconds between the player and another entry: positive when the other is ahead. */
+  race.gapTo = (other) => {
+    const [front, back] = other.car.progress > player.car.progress ? [other, player] : [player, other];
+    const gate = Math.floor((back.car.progress + path.length) / GATE);
+    const passed = front.stamps[gate];
+    const gap = passed === undefined ? 0 : Math.max(0, race.time - passed);
+    return front === other ? gap : -gap;
+  };
+
+  /** The finishing order, with estimated times for cars still out on the road. */
+  race.results = () => standings().map((e) => {
+    const left = track.laps * path.length - e.car.progress;
+    return {
+      name: e.name, car: e.spec.name, paint: e.paint, isPlayer: e.isPlayer,
+      time: e.finished ? e.finishTime : race.time + Math.max(0, left) / 44,
+      best: e.laps.length ? Math.min(...e.laps) : NaN,
+    };
+  }).sort((a, b) => a.time - b.time);
+
+  race.order = standings();
+  race.order.forEach((e, i) => { e.position = i + 1; });
+  return race;
+}
