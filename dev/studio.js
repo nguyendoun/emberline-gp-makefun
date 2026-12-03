@@ -78,9 +78,10 @@ const SCENES = {
   look: { track: 'amberwood', car: 'pipit', seed: 3, at: 8, camera: { angle: Math.PI, distance: 9.2, height: 3.9, look: 1.8, fov: 66 } },
   start: {
     track: 'neon', car: 'halcyon', seeds: 1, at: -0.95,
-    camera: { angle: Math.PI + 0.12, distance: 15, height: 7.2, look: 4.3, fov: 64, shift: 0.6 },
+    camera: { angle: Math.PI + 0.14, distance: 11, height: 5, look: 3.6, fov: 64, shift: 0.6 },
   },
-  cup: { track: 'cinder', car: 'gecko', seeds: 1, pace: 1.085, finish: true, cup: true, face: 0.6, camera: { angle: Math.PI, distance: 14, height: 4.6, look: 6.5, fov: 62, shift: 0 } },
+  // The flag: the car just past the line, seen from ahead, with the result and the cup table at the sides.
+  cup: { track: 'cinder', car: 'gecko', seeds: 16, luck: 4, pace: 1.1, finish: true, cup: true, camera: { angle: 0.1, distance: 11, height: 3, look: 2.6, fov: 54, shift: -1.7 } },
 };
 
 /** The player's car is driven by its own driver, the one that brings it home after the flag in the game. */
@@ -95,6 +96,7 @@ const make = (track, path, scene, seed) => paced(createRace(track, path, scene.c
 function search(scene, track) {
   const path = buildPath(track.points);
   let best = { score: -Infinity, seed: scene.seed ?? 3, at: scene.at ?? 60 };
+  if (scene.finish) return { ...best, seed: luckiest(track, path, scene, 1, scene.seeds).seed };
   if (!scene.score) return best;
   const anchor = scene.spot ? { x: scene.spot[0], z: scene.spot[1] } : path.pointAt(path.length * scene.crane - 27);
   for (let seed = 1; seed <= scene.seeds; seed++) {
@@ -112,17 +114,26 @@ function search(scene, track) {
   return best;
 }
 
-/** Runs the cup rounds before this one in the bare simulation, so the table is a real one. */
-function playEarlierRounds(cup, scene) {
-  cup.start(scene.car);
-  while (cup.track.id !== scene.track) {
-    const track = cup.track, path = buildPath(track.points);
-    const race = make(track, path, scene, 11 + cup.round);
+/** Of the races with seeds from..from+tries-1, played whole in the bare simulation, the one the player finishes highest in. */
+function luckiest(track, path, scene, from, tries) {
+  let best = null;
+  for (let seed = from; seed < from + tries; seed++) {
+    const race = make(track, path, scene, seed);
     for (let n = 0; race.phase !== 'finished' && n < 60000; n++) {
       race.step(autopilot(race), STEP);
       race.events.length = 0;
     }
-    cup.score(race.results());
+    if (!best || race.player.position < best.race.player.position) best = { seed, race };
+  }
+  return best;
+}
+
+/** Runs the cup rounds before this one in the bare simulation, so the table is a real one. */
+function playEarlierRounds(cup, scene) {
+  cup.start(scene.car);
+  while (cup.track.id !== scene.track) {
+    const track = cup.track;
+    cup.score(luckiest(track, buildPath(track.points), scene, 11 + cup.round * 10, scene.luck ?? 1).race.results());
   }
 }
 
@@ -162,13 +173,7 @@ export async function stage(name, overrides = {}) {
   if (scene.finish) for (let n = 0; n < 62; n++) tick();
 
   const car = race.player.car;
-  let heading = race.phase === 'racing' ? car.course : car.heading;
-  if (scene.face !== undefined) {
-    // Turn the camera so the volcano beyond the start straight stands right of the boards.
-    const { maxX, minZ } = session.path.bounds;
-    heading = Math.atan2(maxX + 190 - car.x, minZ - 40 - car.z) + scene.face;
-  }
-  rig.frame(car, heading, scene.camera);
+  rig.frame(car, race.phase === 'racing' ? car.course : car.heading, scene.camera);
   session.view.update(0, rig.camera);
   const racing = race.phase === 'racing';
   streaks.draw(racing ? car.speed : 0, racing && car.boost > 0, track.weather, 0.4);

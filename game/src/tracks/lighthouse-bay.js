@@ -12,8 +12,8 @@ export default {
 	],
 	theme: {
 		sky: { top: 0x1667c9, horizon: 0xbfe8ff, ground: 0x3d8fb0, sun: 0xfff3cf, clouds: 0.75 },
-		sunDir: [0.45, 0.72, 0.35], sunColor: 0xfff1d6, sunPower: 2.5,
-		hemiSky: 0xbfe3ff, hemiGround: 0x6d8a4a, hemiPower: 1.0, fillPower: 1.05,
+		sunDir: [-0.75, 0.6, 0.07], sunColor: 0xfff1d6, sunPower: 2.9,
+		hemiSky: 0xbfe3ff, hemiGround: 0x6d8a4a, hemiPower: 0.9, fillPower: 0.6,
 		fog: 0xbfe4f8, fogNear: 180, fogFar: 900,
 		grass: [0x63b445, 0x7cc94e, 0x55a343], shore: 0xf0d99a, rock: 0x9a8f7c, dust: 0xcdb682,
 		asphalt: '#4a4f5a', shoulder: 0xd9c188, wall: [0xf4f6fa, 0x1f6fd1], kerb: [0xe8332c, 0xfafafa],

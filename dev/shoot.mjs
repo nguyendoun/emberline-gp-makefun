@@ -1,5 +1,7 @@
 // Serves game/ locally, opens it in headless Chromium and saves screenshots of the studio scenes.
-// usage: node dev/shoot.mjs <outDir> <scene>[?key=value&...]:<fileName> ...
+// usage: node dev/shoot.mjs <outDir> <scene>[?key=value&...][@<width>x<height>]:<fileName> ...
+// A scene is shot in a window of the given size (1280x800 when left out) on a display dense enough
+// that the picture is always 1280 pixels wide: a smaller window shows the game's compact HUD, larger in the frame.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync, mkdirSync } from 'node:fs';
@@ -13,7 +15,7 @@ export const { chromium } = require(existsSync(local) ? readFileSync(local, 'utf
 const root = fileURLToPath(new URL('../game', import.meta.url));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 
-export async function openGame() {
+export async function openGame(width = 1280, height = 800) {
   const server = createServer((req, res) => {
     let path = new URL(req.url, 'http://x').pathname;
     if (path.endsWith('/')) path += 'index.html';
@@ -29,7 +31,7 @@ export async function openGame() {
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
   // The machine's own GPU through ANGLE's OpenGL backend; software GL is far too slow to play on.
   const browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=gl', '--ignore-gpu-blocklist', '--enable-gpu'] });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1280 / width });
   const problems = [];
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.stack ?? e.message}`));
@@ -41,12 +43,14 @@ export async function openGame() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [outDir, ...scenes] = process.argv.slice(2);
   mkdirSync(outDir, { recursive: true });
-  const { page, base, problems, close } = await openGame();
+  const trouble = [];
   for (const item of scenes) {
     const [spec, file] = item.split(':');
-    const [scene, query = ''] = spec.split('?');
+    const [staged, size = '1280x800'] = spec.split('@');
+    const [scene, query = ''] = staged.split('?');
     const overrides = Object.fromEntries([...new URLSearchParams(query)].map(([k, v]) => [k, Number.isNaN(Number(v)) ? v : Number(v)]));
     const started = Date.now();
+    const { page, base, problems, close } = await openGame(...size.split('x').map(Number));
     // Every scene starts from a clean browser store, so its ghost lap comes from its own race alone.
     await page.goto(`${base}?studio`);
     await page.evaluate(() => localStorage.clear());
@@ -60,8 +64,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     const path = join(outDir, `${file}.jpg`);
     await page.screenshot({ path, type: 'jpeg', quality: 86 });
-    console.log(scene, statSync(path).size, 'bytes', await page.evaluate(() => document.body.dataset.moment ?? ''), `${Date.now() - started} ms`);
+    console.log(scene, size, statSync(path).size, 'bytes', await page.evaluate(() => document.body.dataset.moment ?? ''), `${Date.now() - started} ms`);
+    trouble.push(...problems);
+    await close();
   }
-  console.log(problems.slice(0, 15).join('\n') || 'no console problems');
-  await close();
+  console.log(trouble.slice(0, 15).join('\n') || 'no console problems');
 }

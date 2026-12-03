@@ -23,7 +23,7 @@ export function createHeadline(root) {
 		const lap = Math.min(laps, Math.max(1, car.lap + 1)), last = lap === laps, first = me.position === 1;
 		const rival = race.order[first ? 1 : me.position - 2];
 		const gap = Math.abs(race.gapTo(rival)).toFixed(1);
-		const stage = last ? 'FINAL LAP' : `LAP ${lap} OF ${laps}`;
+		const stage = ({ rain: 'RAIN: ', snow: 'SNOW: ' }[weather] ?? '') + (last ? 'FINAL LAP' : `LAP ${lap} OF ${laps}`);
 		let note = `${name} · ${me.spec.name} · ${ordinal(me.position)} of ${race.entries.length}`;
 		if (car.draft > 0.3 && weather !== 'rain') note = 'IN THE SLIPSTREAM · pull out and pass';
 		else if (car.drifting) note = 'DRIFTING · hold for gold sparks, release to boost';

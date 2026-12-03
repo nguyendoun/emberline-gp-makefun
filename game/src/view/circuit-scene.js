@@ -21,8 +21,8 @@ export function buildCircuitScene(renderer, track, path) {
 	sun.castShadow = true;
 	sun.shadow.mapSize.set(2048, 2048);
 	Object.assign(sun.shadow.camera, { left: -55, bottom: -55, right: 55, top: 55, near: 10, far: 320 });
-	sun.shadow.bias = -0.0004;
-	sun.shadow.normalBias = 0.6;
+	sun.shadow.bias = -0.0005;
+	sun.shadow.normalBias = 0.05;
 	const sunOffset = new THREE.Vector3(...theme.sunDir).normalize().multiplyScalar(150);
 	const fill = new THREE.DirectionalLight(0xffffff, theme.fillPower);
 

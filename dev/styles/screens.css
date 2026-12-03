@@ -30,8 +30,10 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 .starts small { font-size: 12px; margin-left: 8px; }
 #menu .keys { max-width: 650px; margin: 11px 0 0; font-size: 12px; line-height: 1.45; color: #aab6d4; }
 
-#results { position: fixed; inset: 0; display: flex; gap: 14px; align-items: center; padding-left: 30px; pointer-events: none; }
-.board { pointer-events: auto; width: 590px; padding: 18px 24px 20px; background: rgba(9, 13, 26, .92); border-top: 8px solid var(--gold); box-shadow: 0 14px 50px rgba(0, 0, 0, .5); }
+/* The two boards stand at the sides, so the car under the finish gantry shows between them. */
+#results { position: fixed; inset: 0; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; pointer-events: none; }
+@media (max-width: 900px) { #results { zoom: .62; padding: 0 14px; } }
+.board { pointer-events: auto; width: 540px; padding: 18px 20px 20px; background: rgba(9, 13, 26, .92); border-top: 8px solid var(--gold); box-shadow: 0 14px 50px rgba(0, 0, 0, .5); }
 .board h2 { margin: 0; font: italic 900 42px/1.1 var(--black); color: var(--gold); }
 .board > p { margin: 3px 0 12px; font-size: 16px; font-weight: 700; color: #c4cee6; }
 .board table { width: 100%; border-collapse: collapse; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -42,8 +44,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 .board td:nth-child(n+4) { text-transform: none; }
 .board .fastest { color: #d98bff; }
 .board .me .fastest { color: #6a10a8; }
-.board.cup { width: 340px; padding: 18px 16px; border-color: #4fd2ff; }
-.cup h3 { margin: 0; font: italic 900 21px var(--black); color: #8fe4ff; }
+.board.cup { width: 320px; padding: 16px 16px 18px; border-color: #4fd2ff; }
+.cup h3 { margin: 0; font: italic 900 32px/1 var(--black); color: #8fe4ff; }
 .cup > small { display: block; margin-top: 12px; color: var(--gold); font-size: 15px; }
 .laps { display: flex; gap: 8px; margin-top: 12px; }
 .laps div { flex: 1; padding: 6px 10px; background: #1b2441; font: italic 900 22px var(--black); }
