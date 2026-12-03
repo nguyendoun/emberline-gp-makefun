@@ -2,13 +2,13 @@
 // and the rounds of the Ember Cup.
 
 import * as THREE from 'three';
-import { createInput } from './core/input.js';
+import { createChampionship } from './race/championship.js';
 import { createSession } from './session.js';
+import { createInput } from './core/input.js';
 import { createChaseCamera } from './view/chase-camera.js';
 import { createHud } from './ui/hud.js';
 import { createGarageMenu } from './ui/garage-menu.js';
 import { createResultsBoard } from './ui/results-board.js';
-import { createChampionship } from './race/championship.js';
 import { carById } from './data/cars.js';
 import { createSounds } from './audio/car-sounds.js';
 import { createMusic } from './audio/music.js';
@@ -89,7 +89,8 @@ function begin(choice, cupRound = false) {
 }
 
 function beginCup() {
-  if (!cup.running) cup.start(menu.current().car.id);
+  // From the garage, a different car than the saved cup's means a fresh cup.
+  if (!cup.running || (mode === 'garage' && cup.car !== menu.current().car.id)) cup.start(menu.current().car.id);
   begin({ track: cup.track, car: carById(cup.car) }, true);
 }
 

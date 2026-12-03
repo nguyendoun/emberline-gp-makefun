@@ -117,7 +117,7 @@ export function createRaceView(circuit, race, track, ghost) {
       });
 
       const me = race.player.car;
-      marker.position.set(me.x, me.y + 3.9 + Math.sin(race.time * 5) * 0.12, me.z);
+      marker.position.set(me.x, me.y + 3 + Math.sin(race.time * 5) * 0.12, me.z);
       marker.rotation.y = race.time * 2.5;
       marker.visible = race.time > -COUNTDOWN && race.time < 2.5;
 

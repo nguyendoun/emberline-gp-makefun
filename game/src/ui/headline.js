@@ -31,9 +31,10 @@ export function createHeadline(root) {
     const stage = last ? 'FINAL LAP' : `LAP ${lap} OF ${race.track.laps}`;
     const line = first ? `${stage} — LEADING BY ${gap} s` : `${stage} — ${gap} s BEHIND ${rival.name.toUpperCase()}`;
     let note = `${race.track.name} · ${me.spec.name} · ${ordinal(me.position)} of ${race.entries.length}`;
+    if (race.track.weather === 'rain') note = 'RAIN RACE · wet grip, puddles and spray · brake early';
     const road = race.path.samples[me.car.index];
     if (Math.cos(me.car.heading - road.heading) < -0.35 && me.car.speed > 3) return ['WRONG WAY!', 'turn around, or wait to be set straight', 'bad'];
-    if (me.car.draft > 0.3) note = 'IN THE SLIPSTREAM · pull out and pass';
+    if (me.car.draft > 0.3 && race.track.weather !== 'rain') note = 'IN THE SLIPSTREAM · pull out and pass';
     else if (me.car.drifting) note = 'DRIFTING · hold for gold sparks, release to boost';
     return [line, note, last ? 'hot' : 'plain'];
   }
@@ -51,7 +52,8 @@ export function createHeadline(root) {
     update(race, dt) {
       left -= dt;
       let content;
-      if (race.phase === 'countdown') content = ['ON THE GRID — GAS ON LAMP FIVE', `${race.track.name} · ${race.track.laps} laps · you start ${ordinal(race.player.position)}`, 'plain'];
+      const kind = race.track.weather === 'rain' ? 'rain race' : race.track.night ? 'night race' : 'day race';
+      if (race.phase === 'countdown') content = ['ON THE GRID — GAS ON LAMP FIVE', `${race.track.name} · ${kind} · ${race.track.laps} laps · you start ${ordinal(race.player.position)}`, 'plain'];
       else if (race.phase === 'finished') {
         const place = race.player.position;
         content = [place === 1 ? 'CHEQUERED FLAG — YOU WIN!' : `CHEQUERED FLAG — ${ordinal(place).toUpperCase()} PLACE`, `${race.track.name} · ${race.player.spec.name}`, 'good'];

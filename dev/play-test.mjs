@@ -2,9 +2,10 @@
 import { openGame } from './shoot.mjs';
 import { mkdirSync } from 'node:fs';
 
-mkdirSync('out/play', { recursive: true });
+const dir = new URL('../out/play/', import.meta.url).pathname;
+mkdirSync(dir, { recursive: true });
 const { page, base, problems, close } = await openGame();
-const shot = (name) => page.screenshot({ path: `out/play/${name}.jpg`, type: 'jpeg', quality: 80, timeout: 120000 });
+const shot = (name) => page.screenshot({ path: `${dir}${name}.jpg`, type: 'jpeg', quality: 80, timeout: 120000 });
 const hud = () => page.evaluate(() => ['headline', 'speed', 'lap', 'place', 'clock', 'boostLabel'].map((id) => `${id}=${document.getElementById(id).textContent}`).join(' | '));
 const wait = (ms) => page.waitForTimeout(ms);
 

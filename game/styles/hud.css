@@ -22,7 +22,7 @@ small { letter-spacing: 0.12em; font-weight: 700; }
 #tower li.me { background: #ffd23f; color: #10131d; }
 #tower li.me em { color: #10131d; }
 
-#corner { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; min-width: 390px; padding: 6px 20px 7px 14px; background: rgba(10, 14, 26, 0.84); border-top: 5px solid #2fd6ff; white-space: nowrap; }
+#corner { position: absolute; left: 50%; bottom: 45px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; min-width: 390px; padding: 6px 20px 7px 14px; background: rgba(10, 14, 26, 0.84); border-top: 5px solid #2fd6ff; white-space: nowrap; }
 #corner b { font: 900 44px/1 Arial, sans-serif; color: #ffd23f; }
 #corner strong { display: block; font: italic 900 24px/1.15 "Arial Black", Arial, sans-serif; }
 #corner span { font-size: 14px; font-weight: 700; letter-spacing: 0.05em; color: #dde5f7; }
@@ -64,9 +64,8 @@ small { letter-spacing: 0.12em; font-weight: 700; }
 #draft { display: inline-block; padding: 3px 10px; font: italic 900 14px "Arial Black", Arial, sans-serif; background: rgba(10, 14, 26, 0.5); color: rgba(255, 255, 255, 0.45); transform: skewX(-10deg); }
 #draft.on { background: #4fd2ff; color: #07101f; text-shadow: none; }
 
-#strip { position: absolute; left: 0; right: 0; bottom: 0; height: 27px; display: flex; gap: 11px; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; background: rgba(10, 14, 26, 0.82); white-space: nowrap; }
+#strip { position: absolute; left: 0; right: 0; bottom: 0; height: 32px; display: flex; gap: 11px; align-items: center; justify-content: center; font-size: 17.5px; font-weight: 700; letter-spacing: 0.05em; background: rgba(10, 14, 26, 0.9); white-space: nowrap; }
 #strip i { width: 6px; height: 6px; background: #ffd23f; transform: rotate(45deg); }
-#strip span { color: #98a5c4; letter-spacing: 0.04em; font-weight: 400; }
 
 #lights { position: absolute; top: 90px; left: 50%; transform: translateX(-50%); text-align: center; }
 #lights div { display: flex; gap: 12px; padding: 11px 16px; background: #0b0d13; border-radius: 40px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
@@ -80,4 +79,5 @@ small { letter-spacing: 0.12em; font-weight: 700; }
 #paused strong { font: italic 900 76px "Arial Black", Arial, sans-serif; color: #ffd23f; }
 #paused span { font-size: 18px; font-weight: 700; letter-spacing: 0.1em; }
 
-@media (max-width: 1100px) { #strip span, #tower { display: none; } #headline strong { font-size: 19px; } }
+@media (max-width: 1200px) { #strip { font-size: 12px; } }
+@media (max-width: 1100px) { #strip { font-size: 10px; gap: 6px; } #tower { display: none; } #headline strong { font-size: 19px; } }

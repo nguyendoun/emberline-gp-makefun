@@ -32,7 +32,7 @@ export const CARS = [
     paint: 0xd1121f, trim: 0x111114, bars: [4, 1, 4, 4],
   },
   {
-    id: 'courier', name: 'Courier', shape: 'van', tagline: 'Box van. Big brakes, big draft.',
+    id: 'courier', name: 'Courier', shape: 'van', tagline: 'Box van. Big brakes, heavy.',
     top: 69, accel: 19.5, grip: 28, brake: 46, mass: 1.5, offroad: 0.6, driftCharge: 0.95,
     paint: 0x2f7bff, trim: 0xffffff, bars: [2, 3, 4, 2],
   },

@@ -6,11 +6,17 @@
 
 An original 3D arcade racing game for desktop browsers. Static files, no build step, no network.
 
-- **3 circuits**: Lighthouse Bay (island, headland hairpin), Redrock Gulch (desert canyon, stone
-  arches, long straight), Frostpine Pass (night switchbacks under an aurora, less grip).
-- **4 cars** with different silhouettes and handling: Kestrel (open wheel), Bullock (pickup),
-  Stiletto (wedge), Pipit (bubble hatch).
-- **7 rivals** who brake for corners, pull out to pass and stay close for the whole race.
+- **8 circuits**: Lighthouse Bay (island), Redrock Gulch (canyon arches), Amberwood Ring (autumn
+  forest, windmill, covered bridges), Stormbreak Quay (rain race: wet grip, puddles, spray, cranes),
+  Cinder Crater (volcano dusk), Saltmirror Flats (salt, wind turbines, chicane), Frostpine Pass
+  (night snow, aurora), Neon Docklands (night city).
+- **8 cars** with different silhouettes and handling: Kestrel (open wheel), Bullock (pickup),
+  Stiletto (wedge), Pipit (bubble hatch), Gecko (dune buggy), Anvil (hot rod), Courier (box van),
+  Halcyon (finned prototype).
+- **11 rivals** who brake for corners, pull out to pass and stay close.
+- **Ember Cup**: all eight circuits in turn, points per finish, saved between visits.
+- **Brake guide**: arrows on the road turn red in braking zones; a call-out names the next corner,
+  its distance and the speed to take it at.
 - Drift boost (blue, then gold), slipstream, timed start launch, ghost lap, lap times, results.
 - All models, textures, sounds and music are made in code.
 
@@ -29,27 +35,32 @@ An original 3D arcade racing game for desktop browsers. Static files, no build s
 | R | restart |
 | Esc | garage |
 | M | mute |
+| E (garage) | start or resume the Ember Cup |
 
 Mouse: hold the left button to drive and steer with the pointer; the right button brakes.
 
 ## Source
 
     game/src/core    input, math, seeded randomness
-    game/src/data    cars, rivals, circuits, landscape themes
-    game/src/track   path, road, terrain, scenery, landmarks, gantry
-    game/src/cars    car models, physics, collisions, rival drivers
-    game/src/race    race session, ghost lap
-    game/src/view    circuit scene, sky, race view, cameras
-    game/src/fx      skid marks, particles, speed lines, confetti
-    game/src/audio   synthesised car sounds and music
-    game/src/ui      garage, HUD, headline, minimap, results
-    game/src/photo   photo mode used for the screenshots
-    dev/             headless checks: tracks, balance, play tests, screenshots
+    game/src/tracks     one file per circuit: layout and look
+    game/src/track      path, road, terrain, scenery, gantry
+    game/src/landmarks  cranes, neon towers, windmill, volcano, wind turbines
+    game/src/weather    wet road, tyre spray, falling rain and snow
+    game/src/coaching   racing line and corner advice
+    game/src/data       cars and rivals
+    game/src/cars       car bodies, physics, collisions, rival drivers
+    game/src/race       race session, championship, ghost lap
+    game/src/view       circuit scene, sky, race view, cameras
+    game/src/fx         skid marks, particles, speed lines, confetti
+    game/src/audio      synthesised car sounds and music
+    game/src/ui         garage, HUD, headline, corner call-out, minimap, results, standings
+    dev/                headless checks: tracks, balance, play tests, screenshot studio
 
-Screenshots are the game's own rendering in Chromium, taken through photo mode
-(`?photo=final-lap|grid|night|flag`), which runs the real race with the player's car on autopilot:
+Screenshots are the game's own rendering in Chromium, taken by `dev/shoot.mjs` with
+`dev/studio.js`, which runs the real race with the player's car on autopilot, picks a moment and
+holds the frame (for the grid and cup shots, and the others, the camera is placed by the script):
 
-    node dev/shoot.mjs screenshots final-lap=1-final-lap   # needs the playwright package
+    node dev/shoot.mjs screenshots duel:1-lighthouse-duel   # needs the playwright package
 
 three.js r170 (MIT) is vendored in `game/vendor/`.
 

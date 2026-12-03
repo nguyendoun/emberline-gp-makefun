@@ -4,13 +4,13 @@ import { openGame } from './shoot.mjs';
 const { page, base, problems, close } = await openGame();
 await page.goto(base);
 await page.waitForTimeout(3000);
-for (let track = 0; track < 3; track++) {
+for (let track = 0; track < 8; track++) {
   if (track) {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(1000);
     await page.keyboard.press('ArrowDown');
     await page.waitForTimeout(2500);
-  } else await page.screenshot({ path: 'out/play/garage.jpg', type: 'jpeg', quality: 80 });
+  } else await page.screenshot({ path: new URL('../out/play/garage.jpg', import.meta.url).pathname, type: 'jpeg', quality: 80 });
   await page.keyboard.press('Enter');
   await page.waitForTimeout(5000);
   await page.keyboard.down('KeyW');

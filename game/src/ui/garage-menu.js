@@ -52,6 +52,9 @@ export function createGarageMenu({ cup, onChange, onStart, onCup }) {
   function mark() {
     [...trackRow.children].forEach((c, i) => c.classList.toggle('on', i === choice.track));
     [...carRow.children].forEach((c, i) => c.classList.toggle('on', i === choice.car));
+    // A saved cup resumes in its own car; with another car picked the button starts afresh.
+    const resume = cup.running && cup.round > 0 && cup.car === CARS[choice.car].id;
+    cupButton.firstChild.textContent = resume ? `RESUME CUP ${cup.round + 1}/${cup.rounds} ` : cup.running && cup.round > 0 ? 'NEW EMBER CUP ' : 'EMBER CUP ';
   }
 
   function select(kind, index) {
@@ -64,13 +67,14 @@ export function createGarageMenu({ cup, onChange, onStart, onCup }) {
   const current = () => ({ track: TRACKS[choice.track], car: CARS[choice.car] });
   root.querySelector('.start').addEventListener('click', () => onStart(current()));
   cupButton.addEventListener('click', onCup);
+  if (cup.running) choice.car = Math.max(0, CARS.findIndex((c) => c.id === cup.car));
   mark();
 
   return {
     current,
     show(visible) {
       root.hidden = !visible;
-      cupButton.firstChild.textContent = cup.running && cup.round ? `RESUME CUP ${cup.round + 1}/${cup.rounds} ` : 'EMBER CUP ';
+      mark();
     },
     pick(trackId, carId) {
       choice.track = Math.max(0, TRACKS.findIndex((t) => t.id === trackId));

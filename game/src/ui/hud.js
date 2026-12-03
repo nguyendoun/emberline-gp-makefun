@@ -71,7 +71,8 @@ export function createHud() {
     },
     begin(race) {
       minimap.setPath(race.path);
-      $('trackName').textContent = race.track.name;
+      const sky = race.track.weather === 'rain' ? ' · RAIN' : race.track.night ? ' · NIGHT' : '';
+      $('trackName').textContent = race.track.name + sky;
       corner.begin(race);
       headline.clear();
       towerClock = 0;

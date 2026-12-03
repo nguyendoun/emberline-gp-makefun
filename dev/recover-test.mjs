@@ -1,5 +1,5 @@
 // Turns the player's car round mid-race and checks it is set straight again.
-import { TRACKS } from '../game/src/data/tracks.js';
+import { TRACKS } from '../game/src/tracks/index.js';
 import { buildPath } from '../game/src/track/path.js';
 import { createRace } from '../game/src/race/race-session.js';
 

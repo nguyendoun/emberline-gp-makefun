@@ -67,8 +67,9 @@ const SCENES = {
     track: 'stormbreak', car: 'bullock', seeds: 14, pace: 1.06, crane: 0.44, reach: 28,
     score(race) {
       const me = race.player.car;
-      if (me.lap < 1 || me.scrape > 0 || me.offroad || Math.abs(me.lateral) > 3.5) return -99;
-      return company(race).score + (me.drifting ? 4 : 0) + me.speed / 12 + (me.boost > 0 ? 3 : 0) + (12 - race.player.position) / 3;
+      // No boost: the banner then reads as the race stands, with its rain note.
+      if (me.lap < 2 || me.scrape > 0 || me.offroad || me.boost > 0 || Math.abs(me.lateral) > 3.8) return -99;
+      return company(race).score * 1.6 + alongside(race) * 4 + (me.drifting ? 4 : 0) + me.speed / 14 + (12 - race.player.position) / 3;
     },
     camera: { angle: Math.PI - 0.3, distance: 10.5, height: 4.2, look: 2.8, fov: 66 },
   },
@@ -76,7 +77,7 @@ const SCENES = {
   look: { track: 'amberwood', car: 'pipit', seed: 3, at: 8, camera: { angle: Math.PI, distance: 9.2, height: 3.9, look: 1.8, fov: 66 } },
   start: {
     track: 'neon', car: 'halcyon', seeds: 1, at: -0.95,
-    camera: { angle: Math.PI - 0.34, distance: 13.5, height: 5.6, look: 2.2, fov: 64, shift: -2 },
+    camera: { angle: Math.PI + 0.12, distance: 15, height: 7.2, look: 4.3, fov: 64, shift: 0.6 },
   },
   cup: { track: 'cinder', car: 'gecko', seeds: 1, pace: 1.085, finish: true, cup: true, face: 0.6, camera: { angle: Math.PI, distance: 14, height: 4.6, look: 6.5, fov: 62, shift: 0 } },
 };

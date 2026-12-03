@@ -1,5 +1,5 @@
-// Hands in Emberline GP, a 3D arcade racer: three circuits, four cars, seven rivals, drift boost,
-// slipstream and a ghost lap (Node 22, standard library only). The game is this directory's game/
+// Hands in Emberline GP, a 3D arcade racer: eight circuits, eight cars, eleven rivals, rain and
+// night races, a championship, brake guidance, drift boost (Node 22, standard library only). The game is this directory's game/
 // folder, plain static files a desktop browser loads offline (index.html, its own ES modules and
 // styles, and a vendored three.js). This program copies game/ and screenshots/ from beside it to
 // /output and writes /output/dossier.json, the summary the judge reads, with the vendored
