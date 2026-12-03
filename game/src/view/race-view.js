@@ -141,6 +141,14 @@ export function createRaceView(circuit, race, track, ghost) {
     },
     dispose() {
       scene.remove(added);
+      // Free this race's cars and effects on the graphics card: every restart builds new ones.
+      added.traverse((o) => {
+        o.geometry?.dispose();
+        for (const m of [].concat(o.material ?? [])) {
+          m.map?.dispose();
+          m.dispose();
+        }
+      });
     },
   };
 }

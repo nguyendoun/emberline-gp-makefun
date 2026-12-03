@@ -63,4 +63,7 @@ simulated first.
 - Push the new commits, then re-run the kit's `check` on the pushed repository.
 
 ## Kit check
-`makefun.mjs check` from `kit2` against this repository: see the commit that follows these notes.
+`makefun.mjs check` from `kit2` against this repository (no transcripts), 09:05 UTC: 4 passed
+(competition_open, snapshot, license_osi, entrypoint), 1 failed (`transcripts_present`, expected
+until bundled), the rest skipped or checked at submission. There is no local grade. The check says
+make.fun now serves a newer command line than `kit2` holds: download the kit again before bundling.
