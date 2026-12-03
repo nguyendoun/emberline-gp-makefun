@@ -131,7 +131,7 @@ function render(dt) {
 		rig.frame(car, car.heading, { angle: 0.75 + Math.sin(clock * 0.25) * 0.35, distance: 12.5, height: 3.4, look: 0.9, fov: 42, shift: -3.1 });
 	} else if (done && sinceFinish > 1.2) {
 		// From ahead of the car, looking back at it and the finish line.
-		rig.frame(car, car.heading, { angle: Math.sin(sinceFinish * 0.3) * 0.4, distance: 12, height: 3, look: 1.6, fov: 52 });
+		rig.frame(car, car.heading, { angle: Math.sin(sinceFinish * 0.3) * 0.3, distance: 12, height: 3, look: 1.6, fov: 52, shift: -1.8 });
 	} else if (race.time < -2.4) {
 		const t = Math.min(1, (-2.4 - race.time) / 1.8);
 		rig.frame(car, car.heading, { angle: Math.PI - t * 0.9, distance: 9.2 + t * 5, height: 3.9 + t * 2, look: 1.4, fov: 56 });
