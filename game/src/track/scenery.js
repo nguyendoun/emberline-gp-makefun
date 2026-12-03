@@ -8,18 +8,31 @@ import { createRandom } from '../core/random.js';
 
 const dummy = new THREE.Object3D();
 
+const CHUNK = 170;
+
+/** One instanced mesh per patch of land, so patches behind the camera are never drawn. */
 function instances(group, geometry, places, castShadow = true) {
-  const mesh = new THREE.InstancedMesh(geometry, paintedMaterial(), places.length);
-  places.forEach((p, i) => {
-    dummy.position.set(p.x, p.y, p.z);
-    dummy.rotation.set(0, p.turn, 0);
-    dummy.scale.setScalar(p.scale);
-    dummy.updateMatrix();
-    mesh.setMatrixAt(i, dummy.matrix);
-  });
-  mesh.castShadow = castShadow;
-  mesh.receiveShadow = true;
-  group.add(mesh);
+  const patches = new Map();
+  for (const p of places) {
+    const key = `${Math.floor(p.x / CHUNK)}:${Math.floor(p.z / CHUNK)}`;
+    if (!patches.has(key)) patches.set(key, []);
+    patches.get(key).push(p);
+  }
+  const material = paintedMaterial();
+  for (const patch of patches.values()) {
+    const mesh = new THREE.InstancedMesh(geometry, material, patch.length);
+    patch.forEach((p, i) => {
+      dummy.position.set(p.x, p.y, p.z);
+      dummy.rotation.set(0, p.turn, 0);
+      dummy.scale.setScalar(p.scale);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.computeBoundingSphere();
+    mesh.castShadow = castShadow;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
 }
 
 export function buildScenery(path, terrain, theme, kind) {
@@ -63,8 +76,11 @@ export function buildScenery(path, terrain, theme, kind) {
     for (const [wallTint, roof] of [[0xfdf6e9, 0xd5603a], [0xffd9a8, 0x2f7fb5], [0xcfeee4, 0xb5453a]]) {
       instances(group, house(wallTint, roof, 0x3a6f9e), spots(11, 9, 30, { room: 6, face: true }));
     }
-    instances(group, palmTree(), spots(150, 1.8, 40));
-    instances(group, bush(0x3f9d4a), spots(220, 1.5, 36, { maxScale: 1.6 }), false);
+    instances(group, palmTree(), spots(230, 1.8, 42, { maxScale: 1.4 }));
+    instances(group, pineTree(false), spots(80, 9, 40, { maxScale: 1.4 }));
+    instances(group, bush(0x3f9d4a), spots(260, 1.5, 36, { maxScale: 1.6 }), false);
+    instances(group, bush(0xff7fb0), spots(60, 1.4, 22, { minScale: 0.5, maxScale: 0.9 }), false);
+    instances(group, bush(0xffd84a), spots(60, 1.4, 22, { minScale: 0.45, maxScale: 0.8 }), false);
     instances(group, boulder(0xa59a86), spots(80, 3, 55, { maxScale: 2 }));
     const boats = [];
     for (let i = 0; i < 400 && boats.length < 16; i++) {

@@ -56,7 +56,8 @@ export function createHud() {
       chip.style.background = hex(entry.paint);
       name.textContent = entry.name;
       const seconds = entry.isPlayer ? 0 : race.gapTo(entry);
-      gap.textContent = entry.isPlayer ? entry.spec.name : race.phase === 'countdown' ? entry.spec.name : `${seconds > 0 ? '−' : '+'}${Math.abs(seconds).toFixed(1)}`;
+      if (entry.isPlayer) gap.textContent = entry.spec.name;
+      else gap.textContent = race.phase === 'countdown' ? '' : `${seconds > 0 ? '▲' : '▼'} ${Math.abs(seconds).toFixed(1)}`;
       li.className = entry.isPlayer ? 'me' : '';
     });
   }

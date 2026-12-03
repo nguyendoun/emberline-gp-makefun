@@ -15,6 +15,11 @@ const SCENES = {
     track: 'lighthouse', car: 'stiletto', seed: 11, view: 0,
     ready: (race) => race.player.car.lap === 2 && race.player.car.drifting !== 0 && race.player.car.charge > 0.6 && ahead(race, 4, 30) >= 2,
   },
+  headland: {
+    track: 'lighthouse', car: 'pipit', seed: 2, pace: 1.03, view: 0,
+    ready: (race) => race.time >= 53.8,
+    camera: (rig, car) => rig.frame(car, car.course, { angle: Math.PI + 0.3, distance: 9.8, height: 3.7, look: 1.9, fov: 66 }),
+  },
   grid: {
     track: 'redrock', car: 'bullock', seed: 3, view: 0,
     ready: (race) => race.time > -1.75,
@@ -22,12 +27,12 @@ const SCENES = {
   },
   night: {
     track: 'frostpine', car: 'pipit', seed: 5, view: 1,
-    ready: (race) => race.time > 52 && race.player.car.drifting !== 0 && race.player.car.charge > 1.4 && ahead(race, 3, 34) >= 1,
+    ready: (race) => race.player.car.lap >= 1 && race.player.car.drifting !== 0 && race.player.car.charge > 0.7 && ahead(race, 5, 34) >= 1,
   },
   flag: {
     track: 'redrock', car: 'kestrel', seed: 9, view: 0,
-    ready: (race) => race.phase === 'finished', linger: 3,
-    camera: (rig, car) => rig.frame(car, car.heading, { angle: 0.62, distance: 11.5, height: 3.4, look: 0.9, fov: 50, shift: -3.7 }),
+    ready: (race) => race.phase === 'finished', linger: 0.55,
+    camera: (rig, car) => rig.frame(car, car.heading, { angle: 0.17, distance: 13.5, height: 3.5, look: 3.2, fov: 60, shift: -5.4 }),
   },
 };
 
@@ -38,12 +43,13 @@ export function stagePhoto(name, { session, rig, hud, results, streaks, renderer
     const race = session.load('lighthouse', 'kestrel');
     menu.show(true);
     rig.frame(race.player.car, race.player.car.heading, { angle: 0.75, distance: 12.5, height: 3.4, look: 0.9, fov: 42, shift: -3.1 });
+    session.view.showcase();
     session.view.update(0, rig.camera);
     return hold(renderer, session, rig);
   }
 
   // A ghost from an earlier run on this circuit, so the ghost lap shows as it does in play.
-  const race = session.load(scene.track, scene.car, { seed: scene.seed, autoPlayer: true, ghostId: `photo-${name}` });
+  const race = session.load(scene.track, scene.car, { seed: scene.seed, autoPlayer: true, autoPace: scene.pace, ghostId: `photo-${name}` });
   hud.show(true);
   hud.begin(race);
   for (let i = 0; i < scene.view; i++) rig.cycle();

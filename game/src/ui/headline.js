@@ -8,7 +8,7 @@ const SHOUTS = {
   wheelspin: () => ['WHEELSPIN!', 'wait for the last lamp next time', 'bad'],
   blueBoost: () => ['DRIFT BOOST', 'blue sparks cashed in', 'cool'],
   goldBoost: () => ['GOLD DRIFT BOOST!', 'the long slide pays double', 'good'],
-  overtake: (e) => [`OVERTAKE · NOW ${ordinal(e.position).toUpperCase()}`, e.name ? `you passed ${e.name}` : '', 'good'],
+  overtake: (e) => [`OVERTAKE — NOW ${ordinal(e.position).toUpperCase()}`, e.name ? `you passed ${e.name}` : '', 'good'],
   lap: (e) => [`LAP TIME ${formatTime(e.lapTime)}`, 'chase your ghost', 'cool'],
   finalLap: (e) => ['FINAL LAP!', `last lap ${formatTime(e.lapTime)}`, 'hot'],
   wall: () => ['BARRIER SCRAPE', 'brake before the 50 board', 'bad'],
@@ -28,7 +28,7 @@ export function createHeadline(root) {
     const rival = race.order[first ? 1 : me.position - 2];
     const gap = Math.abs(race.gapTo(rival)).toFixed(1);
     const stage = last ? 'FINAL LAP' : `LAP ${lap} OF ${race.track.laps}`;
-    const line = first ? `${stage} · LEADING BY ${gap} s` : `${stage} · ${gap} s BEHIND ${rival.name.toUpperCase()}`;
+    const line = first ? `${stage} — LEADING BY ${gap} s` : `${stage} — ${gap} s BEHIND ${rival.name.toUpperCase()}`;
     let note = `${race.track.name} · ${me.spec.name} · ${ordinal(me.position)} of ${race.entries.length}`;
     if (me.car.draft > 0.3) note = 'IN THE SLIPSTREAM · pull out and pass';
     else if (me.car.drifting) note = 'DRIFTING · hold for gold sparks, release to boost';
@@ -48,10 +48,10 @@ export function createHeadline(root) {
     update(race, dt) {
       left -= dt;
       let content;
-      if (race.phase === 'countdown') content = ['STARTING GRID · HOLD GAS ON THE LAST LAMP', `${race.track.name} · ${race.track.laps} laps · you start ${ordinal(race.player.position)}`, 'plain'];
+      if (race.phase === 'countdown') content = ['ON THE GRID — GAS ON LAMP FIVE', `${race.track.name} · ${race.track.laps} laps · you start ${ordinal(race.player.position)}`, 'plain'];
       else if (race.phase === 'finished') {
         const place = race.player.position;
-        content = [place === 1 ? 'CHEQUERED FLAG · YOU WIN!' : `CHEQUERED FLAG · ${ordinal(place).toUpperCase()} PLACE`, `${race.track.name} · ${race.player.spec.name}`, 'good'];
+        content = [place === 1 ? 'CHEQUERED FLAG — YOU WIN!' : `CHEQUERED FLAG — ${ordinal(place).toUpperCase()} PLACE`, `${race.track.name} · ${race.player.spec.name}`, 'good'];
       } else content = left > 0 ? shout : standing(race);
       main.textContent = content[0];
       sub.textContent = content[1];

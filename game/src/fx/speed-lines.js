@@ -11,7 +11,12 @@ export function createSpeedLines(canvas) {
 
   return {
     draw(speed, boosting, snowing, dt) {
-      const w = (canvas.width = canvas.clientWidth), h = (canvas.height = canvas.clientHeight);
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      // Reallocating the canvas every frame is costly: only follow real size changes.
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
       g.clearRect(0, 0, w, h);
       if (snowing) {
         g.fillStyle = 'rgba(235,244,255,0.75)';

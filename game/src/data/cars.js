@@ -3,7 +3,7 @@
 export const CARS = [
   {
     id: 'kestrel', name: 'Kestrel', shape: 'formula', tagline: 'Open wheels. Glued to the road.',
-    top: 71, accel: 21, grip: 32, brake: 46, mass: 0.8, offroad: 0.42, driftCharge: 0.8,
+    top: 70, accel: 20.5, grip: 31, brake: 45, mass: 0.8, offroad: 0.42, driftCharge: 0.8,
     paint: 0xff3b30, trim: 0x15171c,
     bars: { speed: 3, grip: 5, weight: 1, drift: 2 },
   },
@@ -15,7 +15,7 @@ export const CARS = [
   },
   {
     id: 'stiletto', name: 'Stiletto', shape: 'wedge', tagline: 'Long wedge. Fastest flat out, brake early.',
-    top: 79, accel: 18.5, grip: 25, brake: 36, mass: 1.1, offroad: 0.4, driftCharge: 1,
+    top: 81, accel: 20, grip: 26.5, brake: 38, mass: 1.1, offroad: 0.4, driftCharge: 1.05,
     paint: 0x8b5cff, trim: 0x101018,
     bars: { speed: 5, grip: 2, weight: 3, drift: 3 },
   },

@@ -21,7 +21,7 @@ export function createResultsBoard({ onAgain, onGarage }) {
       const place = results.findIndex((r) => r.isPlayer) + 1;
       const winner = results[0];
       const fastest = Math.min(...results.map((r) => r.best).filter(Number.isFinite));
-      root.querySelector('h2').textContent = place === 1 ? 'VICTORY!' : place <= 3 ? `PODIUM · ${ordinal(place).toUpperCase()}` : `FINISHED ${ordinal(place).toUpperCase()}`;
+      root.querySelector('h2').textContent = place === 1 ? 'VICTORY!' : place <= 3 ? `PODIUM — ${ordinal(place).toUpperCase()}` : `FINISHED ${ordinal(place).toUpperCase()}`;
       root.querySelector('p').textContent = `${race.track.name} · ${race.track.laps} laps · ${race.player.spec.name}`;
       root.querySelector('tbody').innerHTML = results.map((r, i) => `
         <tr class="${r.isPlayer ? 'me' : ''}">

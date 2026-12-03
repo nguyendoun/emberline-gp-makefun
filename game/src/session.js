@@ -14,7 +14,7 @@ export function createSession(renderer) {
     track: null, path: null, race: null, view: null, ghost: null,
     get circuit() { return circuit; },
     /** Lines a fresh field up on the grid, building the circuit first when it changed. */
-    load(trackId, carId, { seed = 7, autoPlayer = false, ghostId = trackId } = {}) {
+    load(trackId, carId, { seed = 7, autoPlayer = false, autoPace, ghostId = trackId } = {}) {
       const track = trackById(trackId);
       session.view?.dispose();
       if (builtFor !== track.id) {
@@ -25,7 +25,7 @@ export function createSession(renderer) {
       }
       session.track = track;
       session.ghost = createGhost(ghostId);
-      session.race = createRace(track, session.path, carId, seed, { autoPlayer });
+      session.race = createRace(track, session.path, carId, seed, { autoPlayer, autoPace });
       session.view = createRaceView(circuit, session.race, track, session.ghost);
       return session.race;
     },

@@ -6,6 +6,7 @@ import { buildCar, nameTag } from '../cars/car-models.js';
 import { DRIFT_BLUE, DRIFT_GOLD } from '../cars/car-physics.js';
 import { createSkidMarks } from '../fx/skid-marks.js';
 import { createParticles } from '../fx/particles.js';
+import { createConfetti } from '../fx/confetti.js';
 import { COUNTDOWN } from '../race/race-session.js';
 import { angleDelta, clamp, damp } from '../core/math.js';
 
@@ -25,7 +26,7 @@ export function createRaceView(circuit, race, track, ghost) {
       model.group.add(model.tag);
     }
     added.add(model.group);
-    return { ...model, roll: 0, spin: 0 };
+    return { ...model, roll: 0, spin: 0, swing: 0 };
   });
   const marker = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.65, 4), new THREE.MeshBasicMaterial({ color: 0xffe23a }));
   marker.rotation.x = Math.PI;
@@ -38,6 +39,8 @@ export function createRaceView(circuit, race, track, ghost) {
   const skids = createSkidMarks(night);
   added.add(skids.mesh);
   const particles = createParticles(added);
+  const confetti = createConfetti(added, race.path.samples[0]);
+  let celebrated = false;
   let emitClock = 0;
 
   const wheelSpot = (car, side, back, lift) => ({
@@ -69,6 +72,10 @@ export function createRaceView(circuit, race, track, ghost) {
 
   return {
     particles,
+    /** For the garage: only the player's car stands on the grid. */
+    showcase() {
+      models.forEach((model, i) => (model.group.visible = race.entries[i].isPlayer));
+    },
     update(dt, camera) {
       emitClock += dt;
       const puffNow = emitClock > 0.028;
@@ -78,7 +85,9 @@ export function createRaceView(circuit, race, track, ghost) {
         const model = models[i];
         model.group.position.set(car.x, car.y + 0.07, car.z);
         const along = Math.cos(angleDelta(car.heading, race.path.samples[car.index].heading));
-        model.group.rotation.set(-Math.atan(race.path.samples[car.index].slope) * along, car.heading, 0);
+        // A drift is drawn with the tail hung further out than the physics needs, so it reads at a glance.
+        model.swing = damp(model.swing, car.drifting ? car.drifting * 0.2 + car.slip * 0.45 : 0, 9, dt);
+        model.group.rotation.set(-Math.atan(race.path.samples[car.index].slope) * along, car.heading + model.swing, 0);
         const lean = clamp(car.steer * car.speed * 0.0021, -0.09, 0.09) + (car.drifting ? car.drifting * 0.05 : 0);
         model.roll = damp(model.roll, lean, 8, dt);
         const shake = car.offroad || car.scrape > 0 || car.spin > 0 ? Math.sin(race.time * 61 + i) * 0.035 : 0;
@@ -93,7 +102,7 @@ export function createRaceView(circuit, race, track, ghost) {
         });
         if (model.tag) {
           const d = camera.position.distanceTo(model.group.position);
-          model.tag.visible = d > 9 && d < 75;
+          model.tag.visible = d > 17 && d < 70;
         }
         if (dt > 0) effects(entry, i, puffNow);
       });
@@ -104,7 +113,7 @@ export function createRaceView(circuit, race, track, ghost) {
       marker.visible = race.time > -COUNTDOWN && race.time < 2.5;
 
       const trace = race.phase === 'racing' && ghost ? ghost.at(race.time - race.player.lapStart) : null;
-      phantom.group.visible = Boolean(trace) && Math.hypot(trace.x - me.x, trace.z - me.z) > 4;
+      phantom.group.visible = Boolean(trace) && Math.hypot(trace.x - me.x, trace.z - me.z) > 9;
       if (trace) {
         phantom.group.position.set(trace.x, trace.y + 0.07, trace.z);
         phantom.group.rotation.y = trace.heading;
@@ -113,6 +122,11 @@ export function createRaceView(circuit, race, track, ghost) {
       const red = race.phase === 'countdown' ? Math.min(5, Math.floor((race.time + COUNTDOWN) / 0.75) + 1) : 0;
       circuit.gantry.setLamps(red, race.phase !== 'countdown' && race.time < 3);
       particles.update(dt);
+      if (race.phase === 'finished' && !celebrated) {
+        celebrated = true;
+        confetti.burst();
+      }
+      confetti.update(dt);
     },
     dispose() {
       scene.remove(added);

@@ -37,6 +37,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 .board td { padding: 5px 6px; border-top: 1px solid rgba(255, 255, 255, 0.11); text-transform: uppercase; }
 .board td i { display: inline-block; width: 6px; height: 14px; margin-right: 8px; }
 .board tr.me td { background: #ffd23f; color: #11141f; }
+.board td:nth-child(n+4) { text-transform: none; }
 .board td.fastest { color: #d98bff; }
 .board tr.me td.fastest { color: #6a10a8; }
 .laps { display: flex; gap: 8px; margin-top: 12px; }

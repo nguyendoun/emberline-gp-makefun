@@ -14,7 +14,7 @@ import { createSpeedLines } from './fx/speed-lines.js';
 const STEP = 1 / 120;
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping;
@@ -45,6 +45,7 @@ window.addEventListener('pointerdown', () => sounds.start());
 
 function preview({ track, car }) {
   session.load(track.id, car.id);
+  session.view.showcase();
   sounds.cue('select');
 }
 

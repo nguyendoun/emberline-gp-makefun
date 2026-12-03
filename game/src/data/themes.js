@@ -11,12 +11,12 @@ export const THEMES = {
     water: 0x1893b8, banner: '#0d3b7a', accent: '#ffd23f',
   },
   canyon: {
-    sky: { top: 0x3b2a78, horizon: 0xffa45c, ground: 0x8a4326, sun: 0xffd07a, aurora: 0, clouds: 0.5 },
-    sunDir: [-0.72, 0.34, 0.45], sunColor: 0xffc48a, sunPower: 2.9,
-    hemiSky: 0xc9a6ff, hemiGround: 0xa3552f, hemiPower: 0.95,
-    fog: 0xe9906a, fogNear: 170, fogFar: 850,
-    grass: [0xd98747, 0xc9743c, 0xe39a55], shore: 0xe9b36c, rock: 0xa84527,
-    asphalt: '#46414a', shoulder: 0xe0a763, wall: [0xf6e6c8, 0xc23b22], kerb: [0xf7b32b, 0x2b2230],
+    sky: { top: 0x3f55b5, horizon: 0xffbe78, ground: 0xa8603a, sun: 0xffe2a0, aurora: 0, clouds: 0.55 },
+    sunDir: [-0.6, 0.55, -0.35], sunColor: 0xffdcb0, sunPower: 2.9,
+    hemiSky: 0xe6d6ff, hemiGround: 0xd08252, hemiPower: 1.45,
+    fog: 0xf2ab7e, fogNear: 200, fogFar: 950,
+    grass: [0xeaa05a, 0xdb8c4a, 0xf3b46a], shore: 0xe9b36c, rock: 0xbd5530,
+    asphalt: '#55565c', shoulder: 0xf0c27c, wall: [0xfff2d6, 0xd0432a], kerb: [0xffc93c, 0x35283a],
     water: null, banner: '#6b1d12', accent: '#ffb000',
   },
   snow: {

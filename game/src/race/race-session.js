@@ -12,14 +12,14 @@ export const COUNTDOWN = 4.2;
 const PLAYER_SLOT = 5;
 const GATE = 15;
 
-export function createRace(track, path, carId, seed = 7, { autoPlayer = false } = {}) {
+export function createRace(track, path, carId, seed = 7, { autoPlayer = false, autoPace = 1.015 } = {}) {
   const random = createRandom(seed);
   const entries = [];
   const rivals = RIVALS.slice();
   for (let slot = 0; slot < 8; slot++) {
     const isPlayer = slot === PLAYER_SLOT;
     const persona = isPlayer
-      ? { name: 'You', car: carId, paint: carById(carId).paint, pace: 1.015, lane: 0.1, aggression: 0.5 }
+      ? { name: 'You', car: carId, paint: carById(carId).paint, pace: autoPace, lane: 0.1, aggression: 0.5 }
       : rivals.shift();
     const spec = CARS.find((c) => c.id === persona.car);
     const car = createCar(spec, path, -7 - slot * 5.5, slot % 2 ? -3.4 : 3.4);
