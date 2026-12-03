@@ -12,6 +12,7 @@ const SHOUTS = {
   lap: (e) => [`LAP TIME ${formatTime(e.lapTime)}`, 'chase your ghost', 'cool'],
   finalLap: (e) => ['FINAL LAP!', `last lap ${formatTime(e.lapTime)}`, 'hot'],
   wall: () => ['BARRIER SCRAPE', 'brake before the 50 board', 'bad'],
+  recovered: () => ['BACK ON TRACK', 'pointed the right way again', 'cool'],
 };
 
 export function createHeadline(root) {
@@ -31,7 +32,7 @@ export function createHeadline(root) {
     const line = first ? `${stage} — LEADING BY ${gap} s` : `${stage} — ${gap} s BEHIND ${rival.name.toUpperCase()}`;
     let note = `${race.track.name} · ${me.spec.name} · ${ordinal(me.position)} of ${race.entries.length}`;
     const road = race.path.samples[me.car.index];
-    if (Math.cos(me.car.heading - road.heading) < -0.35 && me.car.speed > 3) return ['WRONG WAY!', 'turn around, or press R to restart', 'bad'];
+    if (Math.cos(me.car.heading - road.heading) < -0.35 && me.car.speed > 3) return ['WRONG WAY!', 'turn around, or wait to be set straight', 'bad'];
     if (me.car.draft > 0.3) note = 'IN THE SLIPSTREAM · pull out and pass';
     else if (me.car.drifting) note = 'DRIFTING · hold for gold sparks, release to boost';
     return [line, note, last ? 'hot' : 'plain'];

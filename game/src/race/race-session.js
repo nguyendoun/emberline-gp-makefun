@@ -40,7 +40,7 @@ export function createRace(track, path, carId, seed = 7, { autoPlayer = false, a
   const race = {
     track, path, entries, player, events,
     time: -COUNTDOWN, phase: 'countdown', order: entries.slice(),
-    gasSince: null, overtakes: 0, autoPlayer, driftBoosts: 0, bestLap: Infinity,
+    gasSince: null, overtakes: 0, autoPlayer, driftBoosts: 0, bestLap: Infinity, lost: 0,
   };
 
   const emit = (type, data = {}) => events.push({ type, ...data });
@@ -98,6 +98,18 @@ export function createRace(track, path, carId, seed = 7, { autoPlayer = false, a
     }
   }
 
+  /** A player left facing backwards for a few seconds is set back on the road, pointing the right way. */
+  function recover(dt) {
+    const { car } = player;
+    const road = path.samples[car.index];
+    const backwards = Math.cos(car.heading - road.heading) < -0.35;
+    race.lost = backwards && !player.finished ? race.lost + dt : 0;
+    if (race.lost < 3) return;
+    race.lost = 0;
+    Object.assign(car, { x: road.x, z: road.z, heading: road.heading, course: road.heading, speed: 8, drifting: 0, charge: 0, boost: 0 });
+    emit('recovered');
+  }
+
   function standings() {
     return entries.slice().sort((a, b) => (a.finishTime - b.finishTime) || (b.car.progress - a.car.progress));
   }
@@ -132,6 +144,7 @@ export function createRace(track, path, carId, seed = 7, { autoPlayer = false, a
       entry.topSpeed = Math.max(entry.topSpeed, car.speed);
     }
     resolveCollisions(cars);
+    recover(dt);
     for (const entry of entries) {
       countLaps(entry);
       const gate = Math.floor((entry.car.progress + path.length) / GATE);
