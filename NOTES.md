@@ -13,6 +13,10 @@ R restart, Esc garage, M mute. Mouse also drives (hold left button, pointer stee
 
 ## Checks run (2026-12-03, about 04:30 UTC)
 - `MAKEFUN_OUTPUT_DIR=out node main.ts`: writes the dossier; two runs gave identical `dossier.json`.
+  All 43 source files fit whole (159,594 of 163,840 bytes of text): about 4 KB of room is left.
+- Screenshots are 170 to 209 KB each (cap 256 KB), 1280x800.
+- The local kit's command line is older than the one make.fun now serves (the `check` notes say
+  so, same kit level). Download the kit again before bundling and submitting.
 - Kit `check --repo .` (no transcripts): competition_open, snapshot, license_osi and entrypoint pass.
   The only FAIL is `transcripts_present`, expected until the sessions are bundled.
 - There is no local grade for this competition. The gate's game_files and references rows were not
