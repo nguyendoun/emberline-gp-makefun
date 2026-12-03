@@ -1,9 +1,6 @@
 // Tries Chromium's GL backends and reports the renderer and frame rate the game gets on each.
-import { createRequire } from 'node:module';
-import { openGame } from './shoot.mjs';
+import { openGame, chromium } from './shoot.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('/home/dung/LapTrinh/supover-beta/node_modules/playwright');
 const { base, close } = await openGame();
 const sets = {
   gl: ['--use-angle=gl', '--ignore-gpu-blocklist', '--enable-gpu'],

@@ -2,7 +2,9 @@ SPDX-License-Identifier: MIT
 
 MIT License
 
-Copyright (c) 2026 make.fun
+Copyright (c) 2026 The Emberline GP authors
+(main.ts, serve.ts and vendor/ come from the make.fun starter kit, Copyright (c) 2026 make.fun.
+game/vendor/three.module.min.js is three.js, under its own MIT licence in game/vendor/LICENSE-three.)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

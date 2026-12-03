@@ -5,7 +5,7 @@ import { clamp, damp, angleDelta } from '../core/math.js';
 import { speedProfile } from '../track/path.js';
 
 export function createDriver(persona, car, path, trackGrip, random) {
-  const profile = speedProfile(path, car.spec.grip * trackGrip * 1.04, car.spec.brake * (0.4 + 0.6 * trackGrip) * 0.72, car.spec.top * 1.3);
+  const profile = speedProfile(path, car.spec.grip * trackGrip, car.spec.brake * (0.4 + 0.6 * trackGrip) * 0.7, car.spec.top * 1.3);
   return { persona, car, profile, lane: car.lateral, wander: random() * 6, boostWait: random.range(5, 12), reaction: random.range(0.05, 0.35) };
 }
 
@@ -31,12 +31,15 @@ export function drive(driver, path, cars, leader, time, dt) {
 
   // Rubber band: stragglers find power, runaways lift, the pack stays together.
   const gap = leader ? car.progress - leader.progress : 0;
-  const band = clamp(-gap / 160, -1, 1);
-  car.paceTop = persona.pace * (1 + (band > 0 ? band * 0.17 : band * 0.09));
-  car.paceAccel = 1 + (band > 0 ? band * 0.35 : band * 0.12);
-  const nerve = persona.pace * (1 + (band > 0 ? band * 0.09 : band * 0.07));
+  const band = clamp(-gap / 105, -1, 1);
+  car.paceTop = persona.pace * (1 + (band > 0 ? band * 0.19 : band * 0.11));
+  car.paceAccel = 1 + (band > 0 ? band * 0.4 : band * 0.15);
+  const nerve = persona.pace * (1 + (band > 0 ? band * 0.085 : band * 0.075));
 
-  const target = profile[path.wrap(car.index + Math.round(Math.abs(car.speed) * 0.09))] * nerve;
+  // A rival far up the road waits: someone who has had a bad lap can still get back into the fight.
+  const wait = 1 - clamp((gap - 220) / 400, 0, 1) * 0.22;
+  car.paceTop *= wait;
+  const target = profile[path.wrap(car.index + Math.round(Math.abs(car.speed) * 0.09))] * nerve * wait;
   const throttle = car.speed < target ? 1 : 0;
   const brake = car.speed > target + 2.5 ? 1 : 0;
 

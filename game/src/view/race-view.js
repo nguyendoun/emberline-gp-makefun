@@ -7,7 +7,7 @@ import { DRIFT_BLUE, DRIFT_GOLD } from '../cars/car-physics.js';
 import { createSkidMarks } from '../fx/skid-marks.js';
 import { createParticles } from '../fx/particles.js';
 import { createConfetti } from '../fx/confetti.js';
-import { COUNTDOWN } from '../race/race-session.js';
+import { COUNTDOWN, lampsLit } from '../race/race-session.js';
 import { angleDelta, clamp, damp } from '../core/math.js';
 
 const DUST = { coast: 0xcdb682, canyon: 0xd79660, snow: 0xf0f6ff };
@@ -119,7 +119,7 @@ export function createRaceView(circuit, race, track, ghost) {
         phantom.group.rotation.y = trace.heading;
       }
 
-      const red = race.phase === 'countdown' ? Math.min(5, Math.floor((race.time + COUNTDOWN) / 0.75) + 1) : 0;
+      const red = race.phase === 'countdown' ? lampsLit(race.time) : 0;
       circuit.gantry.setLamps(red, race.phase !== 'countdown' && race.time < 3);
       particles.update(dt);
       if (race.phase === 'finished' && !celebrated) {

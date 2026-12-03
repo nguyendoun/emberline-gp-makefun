@@ -44,6 +44,53 @@ if (mode === 'cover') {
   const seen = new Set();
   for (const f of found.filter((x) => !seen.has(x.car + x.seed + x.pace) && seen.add(x.car + x.seed + x.pace)).slice(0, 16)) console.log(JSON.stringify(f));
 }
+if (mode === 'pack') {
+  // The cover: final lap, sliding or boosting, with as many rivals just up the road as possible.
+  const best = [];
+  for (const car of ['kestrel', 'stiletto', 'pipit', 'bullock']) {
+    for (const [seed, pace] of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((s) => [1.015, 1.03, 1.045].map((p) => [s, p]))) {
+      let top = null;
+      run('lighthouse', car, seed, (race) => {
+        const me = race.player.car;
+        if (me.lap !== 2 || me.speed < 20 || (me.drifting === 0 && me.boost === 0)) return;
+        const gaps = race.entries.filter((e) => !e.isPlayer).map((e) => e.car.progress - me.progress);
+        const near = gaps.filter((g) => g > 3.5 && g < 22).length;
+        const far = gaps.filter((g) => g >= 22 && g < 48).length;
+        const dx = 229 - me.x, dz = 194 - me.z, d = Math.hypot(dx, dz);
+        let angle = Math.atan2(dx, dz) - me.course;
+        angle = Math.atan2(Math.sin(angle), Math.cos(angle));
+        const lighthouse = Math.abs(angle) < 0.6 && d > 90 && d < 300;
+        if (!lighthouse) return;
+        const score = near * 4 + far * 2 + (me.drifting ? Math.min(me.charge, 1.4) * 4 : 1);
+        if (!top || score > top.score) top = { car, seed, pace, time: +race.time.toFixed(2), score: +score.toFixed(1), pos: race.player.position, near, far, lighthouse, angle: +angle.toFixed(2), d: Math.round(d), drift: me.drifting, charge: +me.charge.toFixed(2), boost: +me.boost.toFixed(1), kmh: Math.round(me.speed * 3.6) };
+      }, pace);
+      if (top) best.push(top);
+    }
+  }
+  best.sort((a, b) => b.score - a.score);
+  for (const f of best.slice(0, 14)) console.log(JSON.stringify(f));
+}
+
+if (mode === 'night') {
+  const best = [];
+  for (const car of ['pipit', 'stiletto', 'kestrel']) {
+    for (let seed = 1; seed <= 8; seed++) {
+      let top = null;
+      run('frostpine', car, seed, (race) => {
+        const me = race.player.car;
+        if (me.lap < 1 || me.drifting === 0 || me.charge < 0.5) return;
+        const gaps = race.entries.filter((e) => !e.isPlayer).map((e) => e.car.progress - me.progress);
+        const near = gaps.filter((g) => g > 4 && g < 32).length;
+        const score = near * 3 + gaps.filter((g) => g >= 32 && g < 70).length + Math.min(me.charge, 1.6) * 4 + (race.player.position <= 4 ? 2 : 0);
+        if (!top || score > top.score) top = { car, seed, time: +race.time.toFixed(2), score: +score.toFixed(1), pos: race.player.position, near, lap: me.lap, charge: +me.charge.toFixed(2), s: Math.round(me.s) };
+      });
+      if (top) best.push(top);
+    }
+  }
+  best.sort((a, b) => b.score - a.score);
+  for (const f of best.slice(0, 8)) console.log(JSON.stringify(f));
+}
+
 if (mode === 'balance') {
   for (const track of TRACKS) {
     for (const car of CARS) {

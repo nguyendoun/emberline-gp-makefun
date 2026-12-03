@@ -37,6 +37,10 @@ export function buildCircuitScene(renderer, track, path) {
   scene.add(sun, sun.target);
   const sunOffset = new THREE.Vector3(...theme.sunDir).normalize().multiplyScalar(150);
 
+  // A soft fill from behind the camera keeps the backs of the cars bright against the road.
+  const fill = new THREE.DirectionalLight(0xffffff, theme.fillPower);
+  scene.add(fill, fill.target);
+
   const terrain = buildTerrain(path, theme, track.theme);
   const gantry = buildGantry(path, theme, track.name);
   scene.add(
@@ -59,6 +63,9 @@ export function buildCircuitScene(renderer, track, path) {
       sun.target.position.copy(focus);
       sun.position.copy(focus).add(sunOffset);
       sky.position.copy(camera.position);
+      fill.position.copy(camera.position);
+      fill.position.y += 6;
+      fill.target.position.copy(focus);
     },
     dispose() {
       scene.traverse((o) => {

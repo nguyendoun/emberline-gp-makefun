@@ -34,6 +34,7 @@ let mode = 'garage';
 let accumulator = 0;
 let clock = 0;
 let sinceFinish = 0;
+let paused = false;
 
 function resize() {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
@@ -51,6 +52,7 @@ function preview({ track, car }) {
 
 function toGarage() {
   mode = 'garage';
+  setPaused(false);
   music.stop();
   results.hide();
   hud.show(false);
@@ -62,6 +64,7 @@ function begin({ track, car }) {
   sounds.start();
   const race = session.load(track.id, car.id, { seed: 1 + Math.floor(Math.random() * 1000) });
   mode = 'race';
+  setPaused(false);
   sinceFinish = 0;
   accumulator = 0;
   rig.reset();
@@ -73,6 +76,18 @@ function begin({ track, car }) {
   document.activeElement?.blur();
 }
 
+function togglePause() {
+  paused = !paused;
+  document.getElementById('paused').hidden = !paused;
+  if (paused) music.stop();
+  else music.play(session.track.theme);
+}
+
+function setPaused(value) {
+  paused = value;
+  document.getElementById('paused').hidden = !value;
+}
+
 function handleKeys() {
   for (const code of input.takePressed()) {
     sounds.start();
@@ -81,6 +96,7 @@ function handleKeys() {
     else if (code === 'Escape') toGarage();
     else if (code === 'KeyR') begin(menu.current());
     else if (code === 'KeyC') rig.cycle();
+    else if (code === 'KeyP' && !results.open) togglePause();
     else if (code === 'Enter' && results.open) begin(menu.current());
   }
 }
@@ -129,7 +145,7 @@ function frame(now) {
   last = now;
   clock += dt;
   handleKeys();
-  if (mode === 'race') {
+  if (mode === 'race' && !paused) {
     accumulator += dt;
     const command = input.command();
     while (accumulator >= STEP) {
@@ -144,8 +160,8 @@ function frame(now) {
       }
     }
   }
-  sounds.drive(mode === 'race' && !results.open ? session.race.player.car : null);
-  render(dt);
+  sounds.drive(mode === 'race' && !results.open && !paused ? session.race.player.car : null);
+  render(paused ? 0 : dt);
   requestAnimationFrame(frame);
 }
 

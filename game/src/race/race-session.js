@@ -9,8 +9,13 @@ import { RIVALS } from '../data/drivers.js';
 import { createRandom } from '../core/random.js';
 
 export const COUNTDOWN = 4.2;
+export const LAMP_GAP = 0.75;
+// Seconds before the green at which the fifth lamp lights: gas from then on is a perfect launch.
+export const LAST_LAMP = COUNTDOWN - LAMP_GAP * 4;
+export const lampsLit = (time) => Math.min(5, Math.floor((time + COUNTDOWN) / LAMP_GAP) + 1);
 const PLAYER_SLOT = 5;
 const GATE = 15;
+const CLEAR = 3.5;
 
 export function createRace(track, path, carId, seed = 7, { autoPlayer = false, autoPace = 1.015 } = {}) {
   const random = createRandom(seed);
@@ -47,10 +52,10 @@ export function createRace(track, path, carId, seed = 7, { autoPlayer = false, a
 
   function judgeLaunch() {
     if (race.gasSince === null) return;
-    if (race.gasSince > -0.55) {
+    if (race.gasSince >= -LAST_LAMP) {
       player.car.boost = 1.1;
       emit('perfectStart');
-    } else if (race.gasSince < -1.5) {
+    } else if (race.gasSince < -LAST_LAMP - 0.3) {
       player.car.spin = 0.65;
       emit('wheelspin');
     }
@@ -74,6 +79,22 @@ export function createRace(track, path, carId, seed = 7, { autoPlayer = false, a
       }
     } else if (entry.isPlayer) {
       emit(car.lap === track.laps - 1 ? 'finalLap' : 'lap', { lapTime });
+    }
+  }
+
+  /** A pass counts once a rival who was clearly ahead is clearly behind, so side-by-side jostling does not. */
+  function countOvertakes(position) {
+    for (const rival of entries) {
+      if (rival.isPlayer) continue;
+      const lead = rival.car.progress - player.car.progress;
+      if (lead > CLEAR) rival.ahead = true;
+      else if (lead < -CLEAR && rival.ahead) {
+        rival.ahead = false;
+        if (race.time > 4) {
+          race.overtakes++;
+          emit('overtake', { position, name: rival.name });
+        }
+      }
     }
   }
 
@@ -124,10 +145,7 @@ export function createRace(track, path, carId, seed = 7, { autoPlayer = false, a
     }
     race.order = standings();
     const now = race.order.indexOf(player) + 1;
-    if (now < player.position && race.time > 4 && !player.finished) {
-      race.overtakes++;
-      emit('overtake', { position: now, name: race.order[now]?.name });
-    }
+    if (!player.finished) countOvertakes(now);
     race.order.forEach((e, i) => { e.position = i + 1; });
   };
 

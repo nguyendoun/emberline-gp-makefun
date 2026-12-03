@@ -33,7 +33,11 @@ export function createResultsBoard({ onAgain, onGarage }) {
         </tr>`).join('');
       root.querySelector('.laps').innerHTML = race.player.laps
         .map((t, i) => `<div class="${t === Math.min(...race.player.laps) ? 'best' : ''}"><small>YOUR LAP ${i + 1}</small>${formatTime(t)}</div>`).join('');
-      root.querySelector('.feats').textContent = `top speed ${Math.round(race.player.topSpeed * 3.6)} km/h · ${race.overtakes} overtakes · ${race.driftBoosts} drift boosts`;
+      const feats = [`top speed ${Math.round(race.player.topSpeed * 3.6)} km/h`];
+      const tally = (n, word) => n && feats.push(`${n} ${word}${n === 1 ? '' : 's'}`);
+      tally(race.overtakes, 'overtake');
+      tally(race.driftBoosts, 'drift boost');
+      root.querySelector('.feats').textContent = feats.join(' · ');
       root.hidden = false;
     },
   };

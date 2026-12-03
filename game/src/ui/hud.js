@@ -4,6 +4,7 @@
 import { createHeadline } from './headline.js';
 import { createMinimap } from './minimap.js';
 import { formatTime, clamp } from '../core/math.js';
+import { lampsLit } from '../race/race-session.js';
 import { DRIFT_BLUE, DRIFT_GOLD } from '../cars/car-physics.js';
 
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
@@ -117,7 +118,7 @@ export function createHud() {
       const counting = race.phase === 'countdown';
       lights.hidden = !counting && goTimer <= 0;
       if (!lights.hidden) {
-        const lit = counting ? Math.min(5, Math.floor((race.time + 4.2) / 0.75) + 1) : 5;
+        const lit = counting ? lampsLit(race.time) : 5;
         [...lights.querySelectorAll('i')].forEach((lamp, i) => (lamp.className = !counting ? 'green' : i < lit ? 'red' : ''));
         $('count').textContent = counting ? Math.max(1, Math.ceil(-race.time - 0.2)) : 'GO!';
         $('count').classList.toggle('go', !counting);

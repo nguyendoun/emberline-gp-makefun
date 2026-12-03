@@ -2,12 +2,14 @@
 // usage: node dev/shoot.mjs <outDir> <scene>=<fileName> ...
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
-import { readFileSync, statSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, mkdirSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('/home/dung/LapTrinh/supover-beta/node_modules/playwright');
+// An untracked file beside this one may point at a playwright package installed elsewhere.
+const local = fileURLToPath(new URL('./playwright-path.local', import.meta.url));
+export const { chromium } = require(existsSync(local) ? readFileSync(local, 'utf8').trim() : 'playwright');
 const root = fileURLToPath(new URL('../game', import.meta.url));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 
@@ -41,8 +43,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync(outDir, { recursive: true });
   const { page, base, problems, close } = await openGame();
   for (const item of scenes) {
-    const [scene, file] = item.split('=');
+    const cut = item.lastIndexOf('=');
+    const scene = item.slice(0, cut), file = item.slice(cut + 1);
     const started = Date.now();
+    // Every scene starts from a clean browser store, so its ghost lap comes from its own race alone.
+    await page.goto(base);
+    await page.evaluate(() => localStorage.clear());
     await page.goto(`${base}?photo=${scene}`);
     try {
       await page.waitForFunction(() => document.body.dataset.ready === 'yes', null, { timeout: 120000 });

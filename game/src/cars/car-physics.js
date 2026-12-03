@@ -18,7 +18,7 @@ export function createCar(spec, path, s, lateral) {
     speed: 0, steer: 0, index: at.index, s: wrapped, lateral, lap,
     progress: lap * path.length + wrapped,
     drifting: 0, charge: 0, boost: 0, slip: 0, draft: 0,
-    offroad: false, scrape: 0, scrapeSide: 0, squeal: 0, spin: 0, braking: false, bump: 0,
+    offroad: false, scrape: 0, scrapeSide: 0, squeal: 0, spin: 0, stall: 0, braking: false, bump: 0,
     paceTop: 1, paceAccel: 1,
     events: [],
   };
@@ -37,7 +37,8 @@ export function stepCar(car, command, path, trackGrip, dt) {
   // Engine, brakes and drag.
   const top = spec.top * car.paceTop * (1 + car.draft * 0.09) * (car.boost > 0 ? 1.24 : 1);
   let push = 0;
-  if (command.throttle > 0 && car.spin === 0) {
+  car.stall = Math.max(0, car.stall - dt);
+  if (command.throttle > 0 && car.spin === 0 && car.stall === 0) {
     const room = clamp(1 - (car.speed / top) ** 2, 0, 1);
     push += spec.accel * car.paceAccel * (1 + car.draft * 0.25) * (0.25 + 0.75 * room) * (room > 0 ? 1 : 0) * command.throttle;
   } else {
@@ -83,7 +84,7 @@ export function stepCar(car, command, path, trackGrip, dt) {
     // Asking for more turn than the tyres hold: they scrub, squeal and cost speed.
     const overload = Math.abs(car.steer) > 0.75 && pace > Math.sqrt(grip * 55);
     car.squeal = damp(car.squeal, overload ? 1 : 0, 10, dt);
-    if (overload) car.speed -= pace * 0.07 * dt;
+    if (overload) car.speed -= pace * 0.11 * dt;
   }
   car.slip = angleDelta(car.heading, car.course);
 
@@ -115,7 +116,12 @@ export function settleOnTrack(car, path, dt) {
     const forward = Math.cos(angleDelta(car.course, c.heading)) >= 0 ? c.heading : c.heading + Math.PI;
     const into = Math.abs(Math.sin(angleDelta(car.course, c.heading)));
     if (into > 0.04) {
-      if (car.scrape === 0 && into * Math.abs(car.speed) > 7) car.events.push('wall');
+      // A fresh, hard hit costs a big bite of speed and kills the engine for a moment.
+      if (car.scrape === 0 && into * Math.abs(car.speed) > 7) {
+        car.events.push('wall');
+        car.speed *= 1 - Math.min(0.55, 0.22 + into * 0.7);
+        car.stall = 0.65;
+      }
       car.speed *= 1 - Math.min(0.5, into * 0.55);
       // Bounce off at a shallow angle, pointing back toward the road.
       car.course = forward - side * Math.sign(Math.cos(angleDelta(car.course, c.heading)) || 1) * 0.06;
@@ -125,7 +131,8 @@ export function settleOnTrack(car, path, dt) {
     if (Math.abs(car.speed) > 6) {
       car.scrape = 0.18;
       car.scrapeSide = side;
-      car.speed -= car.speed * 0.22 * dt;
+      // Leaning on the barrier grinds speed away, so it is no guide rail round a corner.
+      car.speed -= (car.speed * 0.95 + Math.sign(car.speed) * 9) * dt;
     }
     place = path.locate(car.x, car.z, car.index);
   }

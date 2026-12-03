@@ -30,6 +30,8 @@ export function createHeadline(root) {
     const stage = last ? 'FINAL LAP' : `LAP ${lap} OF ${race.track.laps}`;
     const line = first ? `${stage} — LEADING BY ${gap} s` : `${stage} — ${gap} s BEHIND ${rival.name.toUpperCase()}`;
     let note = `${race.track.name} · ${me.spec.name} · ${ordinal(me.position)} of ${race.entries.length}`;
+    const road = race.path.samples[me.car.index];
+    if (Math.cos(me.car.heading - road.heading) < -0.35 && me.car.speed > 3) return ['WRONG WAY!', 'turn around, or press R to restart', 'bad'];
     if (me.car.draft > 0.3) note = 'IN THE SLIPSTREAM · pull out and pass';
     else if (me.car.drifting) note = 'DRIFTING · hold for gold sparks, release to boost';
     return [line, note, last ? 'hot' : 'plain'];

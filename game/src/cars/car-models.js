@@ -151,7 +151,8 @@ export function buildCar(spec, paint = spec.paint, { ghost = false, headlights =
   const body = new THREE.Group();
   group.add(body);
 
-  const gloss = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.22, envMapIntensity: 0.9 });
+  // A little of its own colour glows through, so paint stays true on the shaded side.
+  const gloss = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.16, envMapIntensity: 0.85, emissive: paint, emissiveIntensity: 0.13 });
   const shell = new THREE.Mesh(weld(design.paint), gloss);
   const fittings = new THREE.Mesh(weld(design.trim), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.15 }));
   body.add(shell, fittings);

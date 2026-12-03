@@ -22,7 +22,7 @@ export function buildGantry(path, theme, trackName) {
   steel.castShadow = true;
   group.add(steel);
 
-  const banner = signTexture(1024, 128, theme.banner, [[`★ ${trackName.toUpperCase()}  ·  FINISH ★`, 70, '#ffffff']]);
+  const banner = signTexture(1024, 128, theme.banner, [[`★ ${trackName.toUpperCase()} — FINISH ★`, 70, '#ffffff']]);
   const chequer = chequerTexture(6, 5);
   for (const facing of [Math.PI, 0]) {
     const face = new THREE.Mesh(new THREE.PlaneGeometry(20, 2.5), new THREE.MeshBasicMaterial({ map: banner }));
